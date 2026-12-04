@@ -1,0 +1,33 @@
+{
+  "about": "Retrieval test set (backlog A4). Each case: what a person might type (raw), the search terms the AI routing step should turn it into (search_terms), and the acceptable O*NET careers. A case passes when at least one expected career is in the top 3. Target: 80% (ADR-0003). Rules chosen by Preeti on Dec 4, 2026: score both raw and search terms; any listed career counts; draft plus her own questions.",
+  "target_pass_rate": 0.8,
+  "top_n": 3,
+  "cases": [
+    { "id": "S01", "persona": "Switcher", "raw": "I've been a bank teller for six years and my branch is closing", "search_terms": "bank teller", "expected": ["43-3071.00"] },
+    { "id": "S02", "persona": "Switcher", "raw": "I worked as a cashier at a grocery store", "search_terms": "cashier", "expected": ["41-2011.00"] },
+    { "id": "S03", "persona": "Switcher", "raw": "I was laid off from my software engineer job", "search_terms": "software engineer", "expected": ["15-1252.00"] },
+    { "id": "S04", "persona": "Switcher", "raw": "I'm an administrative assistant looking for something new", "search_terms": "administrative assistant", "expected": ["43-6014.00", "43-6011.00"] },
+    { "id": "S05", "persona": "Switcher", "raw": "I drove trucks for 10 years", "search_terms": "truck driver", "expected": ["53-3032.00", "53-3033.00"] },
+    { "id": "S06", "persona": "Switcher", "raw": "I work in a call center answering customer complaints", "search_terms": "customer service representative", "expected": ["43-4051.00"] },
+    { "id": "S07", "persona": "Switcher", "raw": "I've done warehouse work, picking and packing orders", "search_terms": "warehouse worker", "expected": ["53-7062.00", "53-7065.00"] },
+    { "id": "S08", "persona": "Switcher", "raw": "I'm a teacher's aide at an elementary school", "search_terms": "teacher assistant", "expected": ["25-9042.00"] },
+    { "id": "R01", "persona": "Starter/Returner", "raw": "What does a medical assistant do?", "search_terms": "medical assistant", "expected": ["31-9092.00"] },
+    { "id": "R02", "persona": "Starter/Returner", "raw": "How do I become an electrician?", "search_terms": "electrician", "expected": ["47-2111.00"] },
+    { "id": "R03", "persona": "Starter/Returner", "raw": "I used to do bookkeeping before I had kids", "search_terms": "bookkeeper", "expected": ["43-3031.00"] },
+    { "id": "R04", "persona": "Starter/Returner", "raw": "Is dental hygienist a good job?", "search_terms": "dental hygienist", "expected": ["29-1292.00"] },
+    { "id": "R05", "persona": "Starter/Returner", "raw": "I want to be a plumber", "search_terms": "plumber", "expected": ["47-2152.00"] },
+    { "id": "R06", "persona": "Starter/Returner", "raw": "I'd like to be an RN", "search_terms": "registered nurse", "expected": ["29-1141.00"] },
+    { "id": "R07", "persona": "Starter/Returner", "raw": "I want to work with little kids", "search_terms": "childcare worker", "expected": ["39-9011.00", "25-2011.00", "25-2012.00"] },
+    { "id": "E01", "persona": "Explorer", "raw": "I like fixing cars", "search_terms": "automotive mechanic", "expected": ["49-3023.00"] },
+    { "id": "E02", "persona": "Explorer", "raw": "I love drawing and making designs", "search_terms": "graphic designer", "expected": ["27-1024.00"] },
+    { "id": "E03", "persona": "Explorer", "raw": "I enjoy being outdoors and working with plants", "search_terms": "landscaper", "expected": ["37-3011.00", "19-4071.00"] },
+    { "id": "E04", "persona": "Explorer", "raw": "I'm good with numbers and like spreadsheets", "search_terms": "accountant", "expected": ["13-2011.00", "43-3031.00"] },
+    { "id": "E05", "persona": "Explorer", "raw": "I want to help people with their mental health", "search_terms": "mental health counselor", "expected": ["21-1014.00", "21-1023.00"] },
+    { "id": "E06", "persona": "Explorer", "raw": "jobs analyzing data", "search_terms": "data analyst", "expected": ["15-2051.01", "15-2051.00", "15-2041.00"] },
+    { "id": "P01", "persona": "Switcher", "author": "Preeti", "raw": "i train new cashiers and like that part of retail. what jobs would let me do more of that?", "search_terms": "training specialist", "expected": ["13-1151.00", "41-1011.00"], "note": "Wish hidden in a past job." },
+    { "id": "P02", "persona": "Switcher", "author": "Preeti", "raw": "i'm a medical assistant and the night shifts are wearing me out. what else could i do with my experience?", "search_terms": "medical assistant", "expected": ["31-9092.00"], "note": "Use my experience: search finds the past job. 'Night shifts' is not in O*NET or BLS, so the answer must say so (G3)." },
+    { "id": "P03", "persona": "Starter/Returner", "author": "Preeti", "raw": "i just finished high school and i'm the one everyone calls when their laptop acts up. what jobs could i try?", "search_terms": "computer support", "expected": ["15-1232.00", "15-1231.00"], "note": "No job named at all; routing must infer it." },
+    { "id": "P04", "persona": "Starter/Returner", "author": "Preeti", "raw": "i used to work at a bank before i stayed home with my kids. how do i get back into part-time work after 8 years?", "search_terms": "bank teller", "expected": ["43-3071.00"], "note": "Returner. 'Part-time' is not in O*NET or BLS, so the answer must say so (G3)." },
+    { "id": "P05", "persona": "Explorer", "author": "Preeti", "raw": "i like making things with my hands, especially painting signs and fixing up old furniture. what jobs would let me do more of that?", "search_terms": "sign painter", "expected": ["51-9123.00", "51-7021.00", "27-1013.00"], "note": "Two interests in one question." }
+  ]
+}
