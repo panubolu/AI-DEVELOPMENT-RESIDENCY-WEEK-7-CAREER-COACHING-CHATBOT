@@ -4,7 +4,7 @@
 |---|---|---|
 | `technical-architecture.md` | To do | Preeti |
 | [`requirements/01-problem-personas-vision.md`](requirements/01-problem-personas-vision.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
-| `requirements/02-use-cases.md` | To do | Preeti |
+| [`requirements/02-use-cases.md`](requirements/02-use-cases.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | `requirements/03-scope-backlog-nfrs.md` | To do | Preeti |
 | [`requirements/04-decisions-and-assumptions.md`](requirements/04-decisions-and-assumptions.md) | Decided (Dec 3, 2026) | Preeti, with Claude |
 | `adr/` | One file per big decision | Preeti, with Claude |
