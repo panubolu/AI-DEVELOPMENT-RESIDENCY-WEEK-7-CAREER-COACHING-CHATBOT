@@ -1,0 +1,145 @@
+# Technical architecture
+
+**Product owner:** Preeti · **Written:** December 3, 2026 · **Status:** Draft for review
+
+This architecture follows the Language of Change steps from Week 4. The first three steps are already covered by the product requirements, and each big decision has its own ADR in [`adr/`](adr/).
+
+## Steps 1–3 · Problem, goals and success measures
+
+- **Problem scenarios:** [part 1](requirements/01-problem-personas-vision.md), "What's happening now"
+- **Goals and needs:** [part 1](requirements/01-problem-personas-vision.md), "Goals and needs"
+- **Success measures:** [part 1](requirements/01-problem-personas-vision.md), "Success measures"; quality targets in the [NFRs](requirements/03-scope-backlog-nfrs.md#non-functional-requirements)
+
+## Step 4 · Patterns
+
+| Concern | Pattern | ADR |
+|---|---|---|
+| Overall | Three tiers: browser → Vercel (Next.js UI and service layer) → Supabase (Postgres) | [ADR-0001](adr/0001-stack-nextjs-mui-vercel-supabase.md) |
+| Layers | Presentation, service, domain logic and data source, each in its own folder; the UI never talks to the AI or the database | [ADR-0001](adr/0001-stack-nextjs-mui-vercel-supabase.md) |
+| Domain logic | **Transaction Script:** one function per journey | [ADR-0007](adr/0007-service-layer-transaction-script.md) |
+| Agent | **Hybrid, app-led:** the model routes typed questions and writes answers; code does all retrieval | [ADR-0004](adr/0004-agent-design-hybrid-app-led.md) |
+| Knowledge base | **Relational tables plus graph edges** in Postgres | [ADR-0002](adr/0002-data-model-relational-graph.md) |
+| Retrieval | **Keyword and filter search first** (Postgres full-text search); vectors only if tests need them | [ADR-0003](adr/0003-retrieval-keyword-first.md) |
+| AI gateway | **OpenRouter**, server-side only | [ADR-0005](adr/0005-ai-gateway-openrouter.md) |
+| Data access | **Publishable key plus read-only RLS**; no secret database key in the app | [ADR-0006](adr/0006-db-access-publishable-key-readonly-rls.md) |
+
+## How a question flows through the app
+
+```mermaid
+sequenceDiagram
+    participant U as Browser (UI)
+    participant S as Service layer (Vercel API route)
+    participant M as AI model (via OpenRouter)
+    participant D as Supabase (O*NET + BLS tables)
+
+    U->>S: message or journey choice (+ recent chat)
+    S->>S: validate input, rate limit
+    alt typed question
+        S->>M: route: which journey + details? (structured output)
+        M-->>S: { journey, occupation phrase, ... }
+    end
+    S->>D: read-only queries for that journey
+    D-->>S: matching occupations and records
+    alt no records
+        S-->>U: honest "not in my data" + a next step (no model call)
+    else records found
+        S->>M: rules + retrieved records only + question
+        M-->>S: answer, streamed, citing codes
+        S->>S: check every cited code is in the retrieved records
+        S-->>U: streamed answer + sources + next-step buttons
+    end
+```
+
+The model never sees the database and never chooses a query. It only sees what the service layer puts in the prompt. This is the "pretend agent" from the Week 7 lecture, with an app-led loop: **guidance** (rules) → **reasoning** (routing) → **tools** (our read-only queries) → **action** (answer from records) → **response** (cited and checked).
+
+## Step 5 · Domain logic and service layer
+
+One Transaction Script per request type ([ADR-0007](adr/0007-service-layer-transaction-script.md)):
+
+| Script | Use case | Retrieves |
+|---|---|---|
+| `exploreCareer` | UC-2 | occupation, top tasks, skills, knowledge, education and Job Zone, BLS pay and outlook, related careers |
+| `findCareersThatFit` | UC-1 | occupations ranked by RIASEC interests and work context, filtered by Job Zone |
+| `useMyExperience` | UC-3 | past occupation, related occupations ranked by shared skills and knowledge, plus gaps |
+| `buildPlan` | UC-4 | records for 1–3 chosen occupations |
+| `routeTypedQuestion` | UC-5 | none (model call with structured output), then hands off to one of the scripts above |
+
+Rules that apply to every script:
+- **Refuse in code** when retrieval returns nothing (UC-6). No model call is made.
+- **Citation check:** after the answer, every O*NET-SOC code in it must be one of the retrieved records. If not, the answer is replaced with a safe fallback.
+- **Next-step buttons** are produced by code for each journey, not invented by the model.
+
+## Step 6 · Data layer
+
+**Sources:**
+- O*NET 31.0 database, tab-delimited text files (CC BY 4.0).
+- BLS OEWS national wages and BLS Employment Projections (public domain).
+
+**Loading:**
+- A one-time load script (`scripts/`) run from Preeti's computer reads the files and inserts them into tables created by SQL migrations (`supabase/migrations/`).
+- The live app never downloads anything ([ADR-0002](adr/0002-data-model-relational-graph.md)).
+
+**Schema outline** (final columns decided when building epic A):
+
+```
+occupations            (onet_soc_code PK, title, description, job_zone)        ← node
+alternate_titles       (onet_soc_code FK, title, short_title)                   ← search
+tasks                  (onet_soc_code FK, task, task_type, importance)
+descriptors            (element_id PK, name, category: skill|knowledge|ability|
+                        interest|work_context|work_activity)                    ← node
+occupation_descriptors (onet_soc_code FK, element_id FK, importance, level)     ← edge
+related_occupations    (onet_soc_code FK, related_code FK, tier, rank)          ← edge
+education              (onet_soc_code FK, category, percent)
+wages_bls              (soc_code, median, pct10, pct25, pct75, pct90, year)
+outlook_bls            (soc_code, outlook, pct_change, annual_openings, period)
+data_sources           (source, version, loaded_at, attribution)
+```
+
+**Search:**
+- Postgres full-text search indexes on occupation titles, alternate titles and tasks.
+- B-tree indexes on codes and Job Zone ([ADR-0003](adr/0003-retrieval-keyword-first.md)).
+
+**Security:**
+- RLS on every table, with a SELECT-only policy.
+- No write policies, so the app role cannot write ([ADR-0006](adr/0006-db-access-publishable-key-readonly-rls.md)).
+- The load script runs with Preeti's own credentials from her computer only, never in Vercel.
+
+## Step 7 · Presentation layer
+
+- **Next.js (App Router) and Material UI**, mobile first.
+- **Screens:**
+  - Opening screen with three journey buttons and the attribution footer.
+  - Chat view with streaming answers, a progress status (polite live region), expandable answer sections, source chips and next-step buttons.
+  - Plan view with Copy and Print.
+- **No secrets and no direct database or AI access in the browser.** The UI calls only our own `/api/chat` route.
+- The chat history is kept in browser memory for the open tab only ([D-5](requirements/04-decisions-and-assumptions.md)).
+
+## Step 8 · Network and hosting
+
+| Piece | Where | Notes |
+|---|---|---|
+| UI and service layer | Vercel (Hobby) | Server-only environment variables: `OPENROUTER_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (none with `NEXT_PUBLIC_`) |
+| Database | Supabase (Free) | Postgres with RLS; SSL enforced |
+| AI | OpenRouter | Key with a hard credit limit, so the $10/month budget can't be exceeded |
+| Code | GitHub | Protected `main`, PRs, Dependabot, CI |
+
+## Step 9 · Security and quality (cross-cutting)
+
+- **Secrets:** server-only; `.env.local` is ignored by Git; no secret is ever logged.
+- **Input:** a maximum message length, and history cut to the last few turns.
+- **Prompt injection:** user text is placed in a clearly marked data section, the rules come first and are fixed, the model has no tools, and its output is checked against the retrieved records (OWASP LLM Prompt Injection and AI Agent Security cheat sheets).
+- **Rate limiting:** about 20 messages per visitor per hour ([NFR-S6](requirements/03-scope-backlog-nfrs.md#security-highest-priority)). How to enforce it is an **open decision** (see below).
+- **Headers:** CSP, HSTS, `X-Content-Type-Options` and `Referrer-Policy` set in Next.js config.
+- **Testing:**
+  - unit tests for the scripts and the citation check
+  - the retrieval test set (A4)
+  - AI behaviour evals (G3)
+  - CI on every PR
+
+## Open decisions
+
+| ID | Decision | When |
+|---|---|---|
+| OD-1 | **Which AI model.** Compare 2–3 low-cost models on our own eval questions (grounding, citations, refusals, speed, cost), then choose. | Before building epic B; becomes ADR-0008 |
+| OD-2 | **How to enforce the rate limit.** Options: the Vercel Firewall rate-limit rule (check what the Hobby plan includes), a small Redis store such as Upstash, or a Postgres counter, which would need a narrow, separate write permission. | During B4; becomes an ADR |
+| OD-3 | **Exact BLS fields and year, and the SOC mapping.** | During A2 |
