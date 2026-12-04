@@ -65,7 +65,8 @@ for (const r of rows("Job Zones.txt")) if (wanted.has(r[code])) records[r[code]]
 for (const r of rows("Task Statements.txt")) {
   if (!wanted.has(r[code]) || r["Task Type"] !== "Core") continue;
   const rec = records[r[code]];
-  (rec.core_tasks ??= []).length < 6 && rec.core_tasks.push(r.Task);
+  rec.core_tasks ??= [];
+  if (rec.core_tasks.length < 6) rec.core_tasks.push(r.Task);
 }
 
 const essential = topByImportance("Essential Skills.txt", 6);
@@ -102,8 +103,10 @@ for (const c of CODES) {
 for (const r of rows("Related Occupations.txt")) {
   if (!wanted.has(r[code]) || !r["Relatedness Tier"].startsWith("Primary")) continue;
   const rec = records[r[code]];
-  (rec.related_occupations ??= []).length < 5 &&
+  rec.related_occupations ??= [];
+  if (rec.related_occupations.length < 5) {
     rec.related_occupations.push({ onet_soc_code: r["Related O*NET-SOC Code"], title: titles[r["Related O*NET-SOC Code"]] });
+  }
 }
 
 for (const c of CODES) records[c].pay_and_outlook = "Not included in this sample (BLS data is loaded later).";
