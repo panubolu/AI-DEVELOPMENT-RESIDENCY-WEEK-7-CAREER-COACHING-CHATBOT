@@ -3,6 +3,7 @@
 //
 //   status   short progress line, sent within 1 second (NFR: progress < 1 s)
 //   text     a piece of the answer as the model writes it
+//   replace  the answer failed the grounding check: replace ALL answer text shown so far with this
 //   notice   a fixed message from the app about a gap in the data (exact wording, never from the model)
 //   sources  the records the answer was built from (O*NET, BLS)
 //   done     the answer is complete
@@ -21,6 +22,7 @@ export type Source = {
 export type ChatEvent =
   | { type: "status"; message: string }
   | { type: "text"; delta: string }
+  | { type: "replace"; text: string }
   | { type: "notice"; message: string }
   | { type: "sources"; sources: Source[] }
   | { type: "done" }

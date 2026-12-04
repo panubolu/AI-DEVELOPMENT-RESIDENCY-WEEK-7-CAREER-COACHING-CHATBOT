@@ -145,7 +145,8 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 | Event | Data | When |
 |---|---|---|
 | `status` | `{ message }` | Right away ("Looking up this career in O*NET…"), then once the record is found |
-| `text` | `{ delta }` | Each piece of the answer as the model writes it |
+| `text` | `{ delta }` | Each line of the answer, sent only after it passes the grounding check ([ADR-0009](adr/0009-grounding-guardrail.md)) |
+| `replace` | `{ text }` | A line failed the check: replace all answer text shown so far with this safe summary, written by code from the record |
 | `notice` | `{ message }` | After the answer, when the data has a known gap. Fixed wording sent by code, never by the model |
 | `sources` | `{ sources: [{ publisher, label, note?, url? }] }` | After the answer. Built in code from the records, not from the model |
 | `done` | `{}` | The answer is complete |
