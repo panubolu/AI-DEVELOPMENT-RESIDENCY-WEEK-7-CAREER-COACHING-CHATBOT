@@ -30,11 +30,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "exceljs": "^4.4.0",
     "pg": "^8.23.1",
+    "read-excel-file": "^9.3.20",
     "typescript": "^5"
-  },
-  "overrides": {
-    "uuid": "^14.0.3"
   }
 }

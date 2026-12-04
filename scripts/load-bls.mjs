@@ -12,7 +12,7 @@
 
 import { readdirSync, statSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
-import ExcelJS from "exceljs";
+import { readSheet } from "read-excel-file/node";
 import { repoRoot, loadEnv, requireDatabaseUrl, createClient, applyMigrations, insertRows, verifyCounts, upsertSource } from "./lib/db.mjs";
 
 loadEnv();
@@ -45,25 +45,24 @@ if (!oewsFile || !epFile) {
 const OEWS_YEAR = Number(basename(oewsFile).match(/M(\d{4})/i)[1]);
 
 // ---------------------------------------------------------------- read helpers
-const cellValue = (c) => {
-  if (!c || typeof c !== "object") return c;
-  if (Array.isArray(c.richText)) return c.richText.map((r) => r.text).join(""); // formatted text
-  return c.result ?? c.text ?? null; // formula result or hyperlink text
-};
+// read-excel-file returns each sheet as an array of rows; each row is an array of
+// string | number | boolean | Date | null (formulas come back as their saved values).
 // BLS uses "*" (not available), "#" (top-coded) and "—" (no data). Treat all as unknown.
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const SOC = /^\d{2}-\d{4}$/;
 const wider = (soc) => soc.slice(0, 6) + "0"; // BLS "broad" group code, e.g. 15-2051 -> 15-2050
 
-async function readSheet(file, pick) {
-  const wb = new ExcelJS.Workbook();
-  await wb.xlsx.readFile(file);
-  return pick(wb);
+// Find the header row by its column names, not by its position.
+function headerRow(rows, test, what) {
+  const i = rows.findIndex((r) => r.some((cell) => typeof cell === "string" && test(cell)));
+  if (i < 0) throw new Error(`${what}: header row not found`);
+  return i;
 }
 
 // ---------------------------------------------------------------- OEWS (pay)
-const oewsSheet = await readSheet(oewsFile, (wb) => wb.worksheets[0]);
-const oewsHeader = oewsSheet.getRow(1).values.map(cellValue);
+const oewsRows = await readSheet(oewsFile); // first sheet
+const oewsHeaderAt = headerRow(oewsRows, (c) => c === "OCC_CODE", "OEWS file");
+const oewsHeader = oewsRows[oewsHeaderAt];
 const col = (name) => {
   const i = oewsHeader.indexOf(name);
   if (i < 0) throw new Error(`OEWS file has no column ${name}`);
@@ -73,9 +72,7 @@ const C = Object.fromEntries(
   ["OCC_CODE", "OCC_TITLE", "O_GROUP", "A_PCT10", "A_PCT25", "A_MEDIAN", "A_PCT75", "A_PCT90", "H_MEDIAN"].map((h) => [h, col(h)])
 );
 const wages = new Map(); // soc -> row
-oewsSheet.eachRow((row, i) => {
-  if (i === 1) return;
-  const v = row.values.map(cellValue);
+oewsRows.slice(oewsHeaderAt + 1).forEach((v) => {
   const code = String(v[C.OCC_CODE] ?? "").trim();
   const level = v[C.O_GROUP];
   if (!SOC.test(code) || (level !== "detailed" && level !== "broad")) return;
@@ -93,11 +90,11 @@ oewsSheet.eachRow((row, i) => {
 });
 
 // ---------------------------------------------------------------- Projections (outlook)
-const epSheet = await readSheet(epFile, (wb) => wb.getWorksheet("Table 1.2"));
-if (!epSheet) throw new Error('Projections file has no sheet "Table 1.2"');
-const epTitle = String(cellValue(epSheet.getRow(1).values[1]) ?? "");
+const epRows = await readSheet(epFile, "Table 1.2");
+const epTitle = String(epRows.flat().find((c) => typeof c === "string" && c.startsWith("Table 1.2")) ?? "");
 const period = (epTitle.match(/(\d{4})[–-](\d{2,4})/) || [])[0]?.replace("-", "–") ?? "unknown";
-const epHeader = epSheet.getRow(2).values.map(cellValue);
+const epHeaderAt = headerRow(epRows, (c) => c.endsWith("National Employment Matrix code"), "Projections file");
+const epHeader = epRows[epHeaderAt];
 const epCol = (pattern) => {
   const i = epHeader.findIndex((h) => typeof h === "string" && pattern.test(h));
   if (i < 0) throw new Error(`Projections file has no column matching ${pattern}`);
@@ -110,9 +107,7 @@ const E = {
   openings: epCol(/^Occupational openings/),
 };
 const outlook = new Map();
-epSheet.eachRow((row, i) => {
-  if (i <= 2) return;
-  const v = row.values.map(cellValue);
+epRows.slice(epHeaderAt + 1).forEach((v) => {
   const code = String(v[E.code] ?? "").trim();
   if (!SOC.test(code)) return;
   const openingsThousands = num(v[E.openings]);
