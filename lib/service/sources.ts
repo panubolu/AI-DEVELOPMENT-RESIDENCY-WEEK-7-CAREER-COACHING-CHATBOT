@@ -3,7 +3,13 @@
 // Pure: only a type import, so it can be unit-tested with `node --test`.
 
 import type { CareerProfile } from "../data/retrieval.ts";
-import type { Source } from "./events.ts";
+import type { ChatEvent, Source } from "./events.ts";
+import { EDUCATION_INCOMPLETE_MESSAGE } from "./prompts/explore.ts";
+
+/** Fixed messages about gaps in this career's data, sent by code so the wording is exact. */
+export function careerNotices(p: CareerProfile): ChatEvent[] {
+  return p.education_incomplete ? [{ type: "notice", message: EDUCATION_INCOMPLETE_MESSAGE }] : [];
+}
 
 export function careerSources(p: CareerProfile): Source[] {
   const sources: Source[] = [

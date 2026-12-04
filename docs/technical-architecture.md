@@ -146,11 +146,13 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 |---|---|---|
 | `status` | `{ message }` | Right away ("Looking up this career in O*NET…"), then once the record is found |
 | `text` | `{ delta }` | Each piece of the answer as the model writes it |
+| `notice` | `{ message }` | After the answer, when the data has a known gap. Fixed wording sent by code, never by the model |
 | `sources` | `{ sources: [{ publisher, label, note?, url? }] }` | After the answer. Built in code from the records, not from the model |
 | `done` | `{}` | The answer is complete |
 | `error` | `{ message }` | A friendly message only; details go to the server log |
 
 - If the career is not in the data, the route answers "That career isn't in my data…" **without calling the model**.
+- **Education gaps (Preeti's decision, Dec 4, 2026):** O*NET hides ("Recommend Suppress") some education levels. For 94 careers a level is hidden, and for 56 it is the most common one (for example Bachelor's for Registered Nurses). For these careers the loader stores **no** education breakdown and sets `occupations.education_incomplete` (migration `20261204000500`). The career still appears; the app sends the `notice` "Some education data is missing, so we can’t reliably say which education level is most common for this career." and the model is told never to call any level the most common. Regression check: `npm run eval:answers` (case R-EDU-1).
 - The model call goes through `lib/service/gateway.ts` (built-in `fetch`, reasoning off, 600-token limit, `data_collection: "deny"`, 25-second timeout). The server log records model, time, tokens and cost only, never user text.
 
 ## Step 8 · Network and hosting

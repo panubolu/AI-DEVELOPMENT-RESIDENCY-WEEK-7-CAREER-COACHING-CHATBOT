@@ -88,9 +88,11 @@ const eduLabels = Object.fromEntries(
     .filter((r) => r["Scale ID"] === "RL")
     .map((r) => [r.Category, r["Category Description"]])
 );
-const education = readTable("Education.txt").filter(
-  (r) => r["Scale ID"] === "RL" && occupationCodes.has(r[CODE]) && r["Recommend Suppress"] !== "Y"
-);
+// Education breakdown: if O*NET suppresses ANY level for a career, keep none of that
+// career's rows. A partial breakdown can hide the most common level (migration 0500).
+const educationRows = readTable("Education.txt").filter((r) => r["Scale ID"] === "RL" && occupationCodes.has(r[CODE]));
+const educationIncomplete = new Set(educationRows.filter((r) => r["Recommend Suppress"] === "Y").map((r) => r[CODE]));
+const education = educationRows.filter((r) => !educationIncomplete.has(r[CODE]));
 
 if (DRY_RUN) {
   console.log("Dry run: files read, nothing sent to the database.");
@@ -103,6 +105,7 @@ if (DRY_RUN) {
     alternate_titles: titles.length,
     tasks: tasks.length,
     education: education.length,
+    education_incomplete_careers: educationIncomplete.size,
     suppressed_values_skipped: suppressed,
   });
   process.exit(0);
@@ -134,8 +137,8 @@ try {
 
   counts.occupations = await insertRows(
     "occupations",
-    ["onet_soc_code", "title", "description", "job_zone"],
-    occupations.map((r) => [r[CODE], r.Title, r.Description, jobZoneByCode[r[CODE]] ?? null])
+    ["onet_soc_code", "title", "description", "job_zone", "education_incomplete"],
+    occupations.map((r) => [r[CODE], r.Title, r.Description, jobZoneByCode[r[CODE]] ?? null, educationIncomplete.has(r[CODE])])
   );
   counts.descriptors = await insertRows(
     "descriptors",
@@ -174,6 +177,7 @@ try {
   // 3. Verify: rows in the database match rows read from the files
   const ok = await verifyCounts(client, counts);
   console.log(`\nSkipped ${suppressed} values that O*NET marks "Recommend Suppress".`);
+  console.log(`${educationIncomplete.size} careers have a suppressed education level, so no education breakdown is stored for them.`);
   console.log('Note: reloading O*NET clears the O*NET-to-BLS links. Run the BLS loader again afterwards.');
   console.log(ok ? "Load complete: all counts match." : "Load finished with count mismatches. Check the table above.");
   process.exitCode = ok ? 0 : 1;

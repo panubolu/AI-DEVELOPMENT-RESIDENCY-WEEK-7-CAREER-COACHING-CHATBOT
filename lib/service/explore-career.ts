@@ -4,7 +4,7 @@ import type { ChatEvent } from "./events";
 import { GatewayError, streamAnswer } from "./gateway";
 import type { ChatRequest } from "./chat-request";
 import { EXPLORE_SYSTEM, exploreUserMessage } from "./prompts/explore";
-import { careerSources } from "./sources";
+import { careerNotices, careerSources } from "./sources";
 
 // Transaction Script for the "Explore a career" journey (UC-2, ADR-0007).
 // Code does the retrieval and refuses in code when the career is not in the data,
@@ -59,6 +59,7 @@ export async function* exploreCareer(req: ChatRequest, signal: AbortSignal): Asy
     throw err;
   }
 
+  yield* careerNotices(profile);
   yield { type: "sources", sources: careerSources(profile) };
   yield { type: "done" };
 }

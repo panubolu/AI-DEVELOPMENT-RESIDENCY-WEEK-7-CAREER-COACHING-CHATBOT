@@ -3,6 +3,7 @@
 //
 //   status   short progress line, sent within 1 second (NFR: progress < 1 s)
 //   text     a piece of the answer as the model writes it
+//   notice   a fixed message from the app about a gap in the data (exact wording, never from the model)
 //   sources  the records the answer was built from (O*NET, BLS)
 //   done     the answer is complete
 //   error    a friendly message; never internal details
@@ -20,6 +21,7 @@ export type Source = {
 export type ChatEvent =
   | { type: "status"; message: string }
   | { type: "text"; delta: string }
+  | { type: "notice"; message: string }
   | { type: "sources"; sources: Source[] }
   | { type: "done" }
   | { type: "error"; message: string };

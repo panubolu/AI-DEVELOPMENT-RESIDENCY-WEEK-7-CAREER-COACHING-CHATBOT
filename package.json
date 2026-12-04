@@ -11,7 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "load:bls": "node scripts/load-bls.mjs",
     "test": "node --test \"lib/**/*.test.ts\"",
-    "eval:retrieval": "node evals/retrieval/run.mjs"
+    "eval:retrieval": "node evals/retrieval/run.mjs",
+    "eval:answers": "node evals/answers/run.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

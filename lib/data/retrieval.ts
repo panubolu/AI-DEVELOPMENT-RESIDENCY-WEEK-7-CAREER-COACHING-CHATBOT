@@ -68,6 +68,8 @@ export type CareerProfile = {
   skills: string[];
   knowledge: string[];
   interests: Interest[];
+  /** True when O*NET hides at least one education level; `education` is then empty. */
+  education_incomplete: boolean;
   education: { level: string; percent: number }[];
   pay: {
     source: "BLS OEWS";
