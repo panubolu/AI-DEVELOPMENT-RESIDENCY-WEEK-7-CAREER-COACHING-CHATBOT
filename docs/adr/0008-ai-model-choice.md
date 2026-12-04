@@ -1,6 +1,6 @@
 # ADR-0008 · AI model choice
 
-**Date:** December 3, 2026 · **Status:** Proposed (waiting for Preeti's test results) · **Decides:** open decision OD-1
+**Date:** December 3–4, 2026 · **Status:** Accepted · **Decided by:** Preeti · **Decides:** open decision OD-1
 
 ## Context
 
@@ -68,8 +68,24 @@ What we observed (Claude's notes; Preeti's scores are in the result files):
 
 ## Decision
 
-_To be decided by Preeti after step 2._ The model with the fewest failed checks wins, especially on refusals and made-up pay. If both tie, her scores decide, then speed.
+**Claude Haiku 5.5** (`anthropic/claude-haiku-5.5`) through OpenRouter, with **reasoning turned off**, for both routing and answers.
+
+Preeti chose it after reading the answers side by side:
+- It passed every automatic check with reasoning off.
+- It never invented a fact.
+- Its answers are fuller and more coach-like, which supports the "a coach, not a search box" goal.
+- On "not in my data" questions it still offers something useful from the record.
 
 ## Consequences
 
-_To be written with the decision._ Whichever model is chosen, keep the model ID in a single server-side setting, so it can be switched later and re-tested with the same eval set.
+- **Settings:**
+  - Reasoning is off (`reasoning: { enabled: false }`) so every answer is fast and complete.
+  - The output token limit is about 600.
+  - The model ID is kept in one server-side setting (for example `AI_MODEL`), so it can be switched later and re-tested with the same eval set.
+- **Speed:** about 1.4 s median and 2.8 s at the 90th percentile in testing, well inside NFR-F2 (8 s). Streaming will make answers feel faster still.
+- **Cost:** about $0.0004 per answer in testing, so the $10 monthly budget (NFR-C1) covers far more traffic than expected.
+- **Watch for:**
+  - Haiku is wordy by nature. The prompt's word limit must stay, and the evals (G3) should keep checking length.
+  - Haiku sometimes adds a short remark that isn't cited, for example "check those locally". The prompt step should tighten this.
+- **Fallback:** GPT-6 Luna also passed and is faster and cheaper. If Haiku becomes unavailable or too slow, switch the setting to Luna and re-run the evals.
+- **Privacy:** requests use OpenRouter's `data_collection: "deny"`, and Preeti's account has training on prompts turned off.
