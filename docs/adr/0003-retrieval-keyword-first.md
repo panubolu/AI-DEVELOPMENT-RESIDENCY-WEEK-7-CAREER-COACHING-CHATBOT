@@ -24,3 +24,7 @@ The app must find the right occupation for everyday wording ("nurse", "I like fi
 - No embeddings model, no second AI cost, and fast, explainable results.
 - Vague wording may miss. The retrieval test set (backlog A4) measures this. If fewer than 8 of 10 questions return the right occupation in the top 3, add pgvector in a new ADR.
 - When a typed question is vague, the routing step (ADR-0004) can turn it into search terms before searching.
+
+## Follow-up: test result (Dec 4, 2026)
+
+The A4 retrieval test set ([evals/retrieval](../../evals/retrieval/README.md)) has 26 questions, 5 of them written by Preeti. It found the right occupation in the top 3 for **26 of 26** using search terms, and **18 of 26** using raw words. The target is met, so **pgvector is not needed**. Most raw-word misses are interest statements, which the routing step must rewrite or send to interest matching.
