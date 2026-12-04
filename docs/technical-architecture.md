@@ -140,6 +140,6 @@ data_sources           (source, version, loaded_at, attribution)
 
 | ID | Decision | When |
 |---|---|---|
-| OD-1 | **Which AI model.** Compare 2–3 low-cost models on our own eval questions (grounding, citations, refusals, speed, cost), then choose. | Before building epic B; becomes ADR-0008 |
+| OD-1 | ~~Which AI model~~ **Decided:** Claude Haiku 5.5 with reasoning off, after benchmarks and a side-by-side test ([ADR-0008](adr/0008-ai-model-choice.md)) | Done, Dec 4, 2026 |
 | OD-2 | **How to enforce the rate limit.** Options: the Vercel Firewall rate-limit rule (check what the Hobby plan includes), a small Redis store such as Upstash, or a Postgres counter, which would need a narrow, separate write permission. | During B4; becomes an ADR |
 | OD-3 | **Exact BLS fields and year, and the SOC mapping.** | During A2 |
