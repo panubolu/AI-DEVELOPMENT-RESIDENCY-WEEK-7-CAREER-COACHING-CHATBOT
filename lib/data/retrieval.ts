@@ -1,0 +1,139 @@
+import "server-only";
+import { db } from "./supabase";
+import {
+  cleanCode,
+  cleanInterests,
+  cleanJobZones,
+  cleanLimit,
+  cleanMinPay,
+  cleanQuery,
+  cleanWorkContext,
+  type Interest,
+} from "./validate";
+
+// Read-only retrieval for the service layer (backlog A3, ADR-0003).
+// Each function validates its input, calls one database function, and returns typed
+// records. The service layer passes ONLY these records to the model, and refuses in
+// code when they are empty (ADR-0004).
+
+export class RetrievalError extends Error {
+  constructor() {
+    // Never include database details in the message (OWASP error handling).
+    super("Career data is not available right now.");
+    this.name = "RetrievalError";
+  }
+}
+
+export type SearchHit = {
+  onet_soc_code: string;
+  title: string;
+  job_zone: number | null;
+  score: number;
+  matched_on: "title" | "alternate_title" | "task";
+  matched_text: string;
+};
+
+export type InterestMatch = {
+  onet_soc_code: string;
+  title: string;
+  job_zone: number | null;
+  interest_score: number;
+  context_score: number | null;
+  score: number;
+  top_interests: Interest[];
+  median_annual: number | null;
+};
+
+export type RelatedCareer = {
+  onet_soc_code: string;
+  title: string;
+  job_zone: number | null;
+  onet_tier: string;
+  onet_rank: number;
+  shared_count: number;
+  needed_count: number;
+  coverage: number;
+  shared_skills: string[];
+  gaps: string[];
+};
+
+export type BlsMatch = "exact" | "wider_group";
+
+export type CareerProfile = {
+  onet_soc_code: string;
+  title: string;
+  description: string;
+  job_zone: { zone: number; name: string; education: string | null; experience: string | null; job_training: string | null } | null;
+  tasks: string[];
+  skills: string[];
+  knowledge: string[];
+  interests: Interest[];
+  education: { level: string; percent: number }[];
+  pay: {
+    source: "BLS OEWS";
+    data_year: number;
+    bls_code: string;
+    bls_title: string;
+    match: BlsMatch;
+    median_annual: number | null;
+    pct10_annual: number | null;
+    pct90_annual: number | null;
+    median_hourly: number | null;
+  } | null;
+  outlook: {
+    source: "BLS Employment Projections";
+    period: string;
+    bls_code: string;
+    bls_title: string;
+    match: BlsMatch;
+    pct_change: number | null;
+    annual_openings: number | null;
+  } | null;
+  related: { onet_soc_code: string; title: string }[];
+};
+
+async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await db().rpc(fn, args);
+  if (error) {
+    // Log the function name and error code only: no user text, no connection details (NFR-P1).
+    console.error(`retrieval ${fn} failed`, error.code ?? "unknown");
+    throw new RetrievalError();
+  }
+  return data as T;
+}
+
+/** Match everyday job wording ("bank teller", "RN") to O*NET occupations, best first. */
+export async function searchOccupations(query: unknown, maxResults?: unknown): Promise<SearchHit[]> {
+  const q = cleanQuery(query);
+  const n = cleanLimit(maxResults, 5, 20);
+  return (await call<SearchHit[]>("search_occupations", { q, max_results: n })) ?? [];
+}
+
+/** "Find careers that fit me" (UC-1): careers ranked by interests, optional settings, Job Zones and pay. */
+export async function matchInterests(input: {
+  interests: unknown;
+  jobZones?: unknown;
+  workContext?: unknown;
+  minMedianAnnual?: unknown;
+  maxResults?: unknown;
+}): Promise<InterestMatch[]> {
+  const args = {
+    interests: cleanInterests(input.interests),
+    job_zones: cleanJobZones(input.jobZones),
+    prefer_context: cleanWorkContext(input.workContext),
+    min_median_annual: cleanMinPay(input.minMedianAnnual),
+    max_results: cleanLimit(input.maxResults, 10, 25),
+  };
+  return (await call<InterestMatch[]>("match_interests", args)) ?? [];
+}
+
+/** "Use my experience" (UC-3): O*NET related careers ranked by shared skills, with gaps. */
+export async function relatedBySkills(code: unknown, maxResults?: unknown): Promise<RelatedCareer[]> {
+  const args = { code: cleanCode(code), max_results: cleanLimit(maxResults, 8, 20) };
+  return (await call<RelatedCareer[]>("related_by_skills", args)) ?? [];
+}
+
+/** "Explore a career" (UC-2): everything an answer may cite. Null when the code is not in the data. */
+export async function careerProfile(code: unknown): Promise<CareerProfile | null> {
+  return (await call<CareerProfile | null>("career_profile", { code: cleanCode(code) })) ?? null;
+}

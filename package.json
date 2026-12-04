@@ -9,16 +9,19 @@
     "lint": "eslint",
     "load:onet": "node scripts/load-onet.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "load:bls": "node scripts/load-bls.mjs"
+    "load:bls": "node scripts/load-bls.mjs",
+    "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",
