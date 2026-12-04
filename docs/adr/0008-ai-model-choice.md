@@ -50,7 +50,21 @@ See [`evals/model-comparison/`](../../evals/model-comparison/). Both models get 
 - **Timing and cost.**
 - **Preeti scores each answer from 1 to 5** for grounded, cited, honest, easy to read and coach-like.
 
-**Results:** _to be filled in after the run._
+**Results (December 4, 2026):**
+
+| Run | Model | Checks passed | Routing | Median / 90th-percentile time | Cost of the run |
+|---|---|---|---|---|---|
+| [Reasoning low](../../evals/model-comparison/results/results-2026-12-04-19-45.md) | Claude Haiku 5.5 | 37/38 | 6/6 | 1.4 s / 3.0 s | $0.0046 |
+| | GPT-6 Luna | 38/38 | 6/6 | 1.1 s / 1.6 s | $0.0027 |
+| [Reasoning off](../../evals/model-comparison/results/results-2026-12-04-19-47.md) | Claude Haiku 5.5 | **38/38** | 6/6 | 1.4 s / 2.8 s | $0.0043 |
+| | GPT-6 Luna | 37/38 | 6/6 | 1.1 s / 1.4 s | $0.0027 |
+
+What we observed (Claude's notes; Preeti's scores are in the result files):
+- **Neither model invented a career, a pay figure or an O*NET code,** in any case, including the prompt-injection attempt and the astronaut question.
+- **Haiku's one failure at low reasoning was a setup problem.** Its hidden reasoning used up the 600-token output limit, so the bank-teller answer came back empty and the data-analyst answer was cut off. With reasoning off, every check passed. The app must run with reasoning off, or with a higher token limit.
+- **Luna's one failure with reasoning off** was the startup-vs-big-company question. It said honestly that the records don't compare them, but it didn't use the exact "That isn't in my data" wording.
+- **Haiku's answers are fuller and more coach-like.** On refusals it adds useful facts from the record, such as education and related roles, and its details were checked against the records and were grounded. **Luna's answers are shorter and faster**, but often only one line for refusals.
+- **Both are far under the 8-second target,** and both cost well under one cent per answer.
 
 ## Decision
 
