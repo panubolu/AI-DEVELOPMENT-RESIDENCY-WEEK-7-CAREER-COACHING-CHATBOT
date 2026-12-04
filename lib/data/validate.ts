@@ -29,6 +29,19 @@ export function cleanQuery(value: unknown): string {
   return cleaned;
 }
 
+const MAX_QUESTION_CHARS = 500;
+
+/** A question the user typed about a career. Optional: null means "give me an overview". */
+export function cleanQuestion(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") throw new InvalidInputError("Question must be text.");
+  // Keep line breaks out too: the question is placed inside the prompt as one block of data.
+  const cleaned = value.replace(CONTROL_CHARS, " ").replace(/\s+/g, " ").trim();
+  if (cleaned.length === 0) return null;
+  if (cleaned.length > MAX_QUESTION_CHARS) throw new InvalidInputError(`Question is longer than ${MAX_QUESTION_CHARS} characters.`);
+  return cleaned;
+}
+
 export function cleanCode(value: unknown): string {
   if (typeof value !== "string" || !ONET_CODE.test(value)) {
     throw new InvalidInputError("Career code must look like 29-1141.00.");

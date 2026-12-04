@@ -135,6 +135,24 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 - **No secrets and no direct database or AI access in the browser.** The UI calls only our own `/api/chat` route.
 - The chat history is kept in browser memory for the open tab only ([D-5](requirements/04-decisions-and-assumptions.md)).
 
+### The `/api/chat` contract (backlog B1)
+
+- **Request:** `POST` with JSON, at most 2,000 bytes, only from this site (Origin check). B1 supports one journey:
+  `{ "journey": "explore", "code": "29-1141.00", "question": "optional, up to 500 characters" }`.
+  Unknown fields, journeys or codes get a `400` with a plain message.
+- **Response:** labelled Server-Sent Events (`text/event-stream`):
+
+| Event | Data | When |
+|---|---|---|
+| `status` | `{ message }` | Right away ("Looking up this career in O*NET…"), then once the record is found |
+| `text` | `{ delta }` | Each piece of the answer as the model writes it |
+| `sources` | `{ sources: [{ publisher, label, note?, url? }] }` | After the answer. Built in code from the records, not from the model |
+| `done` | `{}` | The answer is complete |
+| `error` | `{ message }` | A friendly message only; details go to the server log |
+
+- If the career is not in the data, the route answers "That career isn't in my data…" **without calling the model**.
+- The model call goes through `lib/service/gateway.ts` (built-in `fetch`, reasoning off, 600-token limit, `data_collection: "deny"`, 25-second timeout). The server log records model, time, tokens and cost only, never user text.
+
 ## Step 8 · Network and hosting
 
 | Piece | Where | Notes |
