@@ -2,12 +2,12 @@
 
 | Document | Status | Written by |
 |---|---|---|
-| `technical-architecture.md` | To do | Preeti |
+| [`technical-architecture.md`](technical-architecture.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | [`requirements/01-problem-personas-vision.md`](requirements/01-problem-personas-vision.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | [`requirements/02-use-cases.md`](requirements/02-use-cases.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | [`requirements/03-scope-backlog-nfrs.md`](requirements/03-scope-backlog-nfrs.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | [`requirements/04-decisions-and-assumptions.md`](requirements/04-decisions-and-assumptions.md) | Decided (Dec 3, 2026) | Preeti, with Claude |
-| `adr/` | One file per big decision | Preeti, with Claude |
+| [`adr/`](adr/) | ADR-0001 to ADR-0007 accepted; model choice (ADR-0008) next | Preeti, with Claude |
 
 ## Research notes (O*NET, December 3, 2026)
 
