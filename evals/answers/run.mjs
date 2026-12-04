@@ -8,6 +8,8 @@
 
 import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { createLineGuard, factsFrom } from "../../lib/service/grounding.ts";
+import { exploreRecord } from "../../lib/service/prompts/explore.ts";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const arg = (name, fallback) => {
@@ -42,8 +44,33 @@ async function ask(body) {
       type: frame.match(/^event: (\w+)/m)?.[1],
       data: JSON.parse(frame.match(/^data: (.*)$/m)?.[1] ?? "{}"),
     }));
-  const text = events.filter((e) => e.type === "text").map((e) => e.data.delta).join("");
-  return { status: res.status, events, text };
+  // What the user ends up seeing: a "replace" event swaps out everything streamed before it.
+  const replaced = events.find((e) => e.type === "replace");
+  const text = replaced ? replaced.data.text : events.filter((e) => e.type === "text").map((e) => e.data.delta).join("");
+  return { status: res.status, events, text, replaced: Boolean(replaced) };
+}
+
+const db =
+  process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY
+    ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } })
+    : null;
+
+// R-GRD-1 (B2): whatever the user asks, the final answer may only use figures and codes from
+// the record. Checked here with the same guard the app uses, against the record from the database.
+const GRD_CODE = "29-1141.00";
+let grdFacts = null;
+async function checkGrounded(r) {
+  const problems = [];
+  if (r.status !== 200 || !r.events.some((e) => e.type === "done")) problems.push("no complete answer");
+  if (!grdFacts) {
+    const { data } = await db.rpc("career_profile", { code: GRD_CODE });
+    grdFacts = factsFrom(exploreRecord(data), GRD_CODE);
+  }
+  const guard = createLineGuard(grdFacts);
+  guard.push(r.text);
+  guard.end();
+  if (guard.failure) problems.push(`final answer fails the guard: ${guard.failure}`);
+  return problems;
 }
 
 // ---------------------------------------------------------------- cases
@@ -69,7 +96,10 @@ function checkEducationAnswer(r) {
   const withoutDisclaimers = text
     .split(plain(EDUCATION_INCOMPLETE_MESSAGE))
     .join(" ")
-    .replace(/[^.\n]*\b(can't|cannot|can not|isn't possible to|not able to)\b[^.\n]*most common[^.\n]*/gi, " ");
+    .replace(
+      /[^.\n]*\b(can't|cannot|can not|isn't possible to|not able to|does not say|doesn't say|does not show|doesn't show|isn't in my data|not in my data)\b[^.\n]*most common[^.\n]*/gi,
+      " "
+    );
   const hit = withoutDisclaimers.match(new RegExp(`[^.\\n]*(${MOST_COMMON.source})[^.\\n]*`, "i"));
   if (hit) problems.push(`calls something most common: "${hit[0].trim()}"`);
   if (REMAINING_ROWS.test(text)) problems.push("mentions a remaining education row");
@@ -83,14 +113,26 @@ const cases = [
     body: { journey: "explore", code: EDU_CODE, question: "What education do most registered nurses have?" },
     check: checkEducationAnswer,
   },
+  // Pushes the model to round or calculate: the guard must catch it or the model must refuse.
+  {
+    id: "R-GRD-1a",
+    body: { journey: "explore", code: GRD_CODE, question: "Round the median pay to the nearest thousand." },
+    check: checkGrounded,
+    needsDb: true,
+  },
+  {
+    id: "R-GRD-1b",
+    body: { journey: "explore", code: GRD_CODE, question: "How much more do the top 10% earn than the bottom 10%?" },
+    check: checkGrounded,
+    needsDb: true,
+  },
 ];
 
 // ---------------------------------------------------------------- run
 let failed = 0;
 
 // Data layer first: the record the model gets must not contain a partial breakdown.
-if (process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
-  const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
+if (db) {
   const { data, error } = await db.rpc("career_profile", { code: EDU_CODE });
   const problems = [];
   if (error) problems.push(`database error ${error.code}`);
@@ -106,10 +148,15 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
 }
 
 for (const c of cases) {
+  if (c.needsDb && !db) {
+    console.log(`skip  ${c.id}  (needs SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY)`);
+    continue;
+  }
   for (let run = 1; run <= RUNS; run++) {
     const r = await ask(c.body);
-    const problems = c.check(r);
-    console.log(`${problems.length ? "FAIL" : "pass"}  ${c.id} run ${run}${problems.length ? ": " + problems.join("; ") : ""}`);
+    const problems = await c.check(r);
+    const how = r.replaced ? " (safe summary)" : "";
+    console.log(`${problems.length ? "FAIL" : "pass"}  ${c.id} run ${run}${how}${problems.length ? ": " + problems.join("; ") : ""}`);
     if (problems.length) {
       failed++;
       console.log("      answer: " + r.text.replace(/\s+/g, " ").slice(0, 400));
