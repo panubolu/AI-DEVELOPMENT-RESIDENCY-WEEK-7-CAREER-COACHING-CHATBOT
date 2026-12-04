@@ -10,14 +10,11 @@
 //
 // Data: O*NET 31.0 Database by USDOL/ETA, used under CC BY 4.0.
 
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import pg from "pg";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { loadEnv, requireDatabaseUrl, createClient, applyMigrations, insertRows as insert, verifyCounts, upsertSource } from "./lib/db.mjs";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const envFile = join(repoRoot, ".env.local");
-if (existsSync(envFile)) process.loadEnvFile(envFile);
+loadEnv();
 
 const onetDir = process.argv[2];
 const DRY_RUN = process.argv.includes("--dry-run");
@@ -25,10 +22,7 @@ if (!onetDir || !existsSync(join(onetDir, "Occupation Data.txt"))) {
   console.error('Usage: node scripts/load-onet.mjs "<folder containing the O*NET 31.0 text files>" [--dry-run]');
   process.exit(1);
 }
-if (!DRY_RUN && !process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is not set. Add it to .env.local at the repo root (see scripts/README.md).");
-  process.exit(1);
-}
+if (!DRY_RUN) requireDatabaseUrl();
 
 const ONET_VERSION = "31.0 (August 2026 release)";
 const ATTRIBUTION =
@@ -115,40 +109,15 @@ if (DRY_RUN) {
 }
 
 // ---------------------------------------------------------------- database
-const caPath = process.env.DATABASE_CA_CERT;
-const ssl = caPath ? { ca: readFileSync(caPath, "utf8"), rejectUnauthorized: true } : { rejectUnauthorized: false };
-if (!caPath) {
-  console.warn("Note: DATABASE_CA_CERT not set. The connection is encrypted, but the server certificate is not verified.");
-}
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl });
-
-// Parameterized multi-row insert in batches (no values are ever joined into SQL text).
-async function insertRows(table, columns, rows, batchSize = 1000) {
-  for (let i = 0; i < rows.length; i += batchSize) {
-    const batch = rows.slice(i, i + batchSize);
-    const params = [];
-    const tuples = batch.map((row) => {
-      const placeholders = row.map((value) => {
-        params.push(value);
-        return `$${params.length}`;
-      });
-      return `(${placeholders.join(", ")})`;
-    });
-    await client.query(`insert into public.${table} (${columns.join(", ")}) values ${tuples.join(", ")}`, params);
-  }
-  return rows.length;
-}
+const client = createClient();
+const insertRows = (table, columns, rows) => insert(client, table, columns, rows);
 
 const counts = {};
 try {
   await client.connect();
 
   // 1. Migrations (idempotent)
-  const migrationsDir = join(repoRoot, "supabase", "migrations");
-  for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort()) {
-    await client.query(readFileSync(join(migrationsDir, file), "utf8"));
-    console.log(`Applied migration ${file}`);
-  }
+  await applyMigrations(client);
 
   // 2. Load everything in one transaction: all or nothing
   await client.query("begin");
@@ -199,23 +168,13 @@ try {
     education.map((r) => [r[CODE], Number(r.Category), eduLabels[r.Category] ?? `Category ${r.Category}`, num(r["Data Value"])])
   );
 
-  await client.query(
-    `insert into public.data_sources (source, version, loaded_at, attribution) values ($1, $2, now(), $3)
-     on conflict (source) do update set version = excluded.version, loaded_at = excluded.loaded_at, attribution = excluded.attribution`,
-    ["O*NET", ONET_VERSION, ATTRIBUTION]
-  );
+  await upsertSource(client, "O*NET", ONET_VERSION, ATTRIBUTION);
   await client.query("commit");
 
   // 3. Verify: rows in the database match rows read from the files
-  console.log("\nTable                    loaded   in database");
-  let ok = true;
-  for (const [table, expected] of Object.entries(counts)) {
-    const { rows } = await client.query(`select count(*)::int as n from public.${table}`);
-    const match = rows[0].n === expected;
-    ok &&= match;
-    console.log(`${table.padEnd(24)} ${String(expected).padStart(7)} ${String(rows[0].n).padStart(12)} ${match ? "OK" : "MISMATCH"}`);
-  }
+  const ok = await verifyCounts(client, counts);
   console.log(`\nSkipped ${suppressed} values that O*NET marks "Recommend Suppress".`);
+  console.log('Note: reloading O*NET clears the O*NET-to-BLS links. Run the BLS loader again afterwards.');
   console.log(ok ? "Load complete: all counts match." : "Load finished with count mismatches. Check the table above.");
   process.exitCode = ok ? 0 : 1;
 } catch (err) {

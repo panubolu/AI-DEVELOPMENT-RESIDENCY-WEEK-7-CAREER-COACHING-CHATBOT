@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "load:onet": "node scripts/load-onet.mjs",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "load:bls": "node scripts/load-bls.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -25,7 +26,11 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "exceljs": "^4.4.0",
     "pg": "^8.23.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "uuid": "^14.0.3"
   }
 }

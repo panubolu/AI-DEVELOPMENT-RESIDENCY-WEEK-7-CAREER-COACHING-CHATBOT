@@ -90,10 +90,20 @@ descriptors            (element_id PK, name, category: skill|knowledge|ability|
 occupation_descriptors (onet_soc_code FK, element_id FK, importance, level)     ← edge
 related_occupations    (onet_soc_code FK, related_code FK, tier, rank)          ← edge
 education              (onet_soc_code FK, category, percent)
-wages_bls              (soc_code, median, pct10, pct25, pct75, pct90, year)
-outlook_bls            (soc_code, outlook, pct_change, annual_openings, period)
+wages_bls              (soc_code PK, bls_title, bls_level, median_annual, pct10…pct90_annual,
+                        median_hourly, data_year)                               ← BLS OEWS
+outlook_bls            (soc_code PK, bls_title, pct_change, annual_openings, period) ← BLS EP
+occupation_bls         (onet_soc_code PK FK, wage_code FK, wage_match,
+                        outlook_code FK, outlook_match)                         ← edge
 data_sources           (source, version, loaded_at, attribution)
 ```
+
+**BLS link (OD-3):** O*NET codes like `15-2051.01` share the 6-digit BLS code `15-2051`.
+- `exact`: BLS reports that 6-digit code. The figures may still be for a group shared by several O*NET careers, so the app labels them with `bls_title` whenever it differs from the O*NET title.
+- `wider_group`: BLS reports only the broad group (code ending in 0), labelled the same way.
+- No code: "not in data".
+
+Coverage as loaded (Dec 4, 2026): pay for 995 of 1,016 careers (961 exact, 34 wider group), and outlook for 991. The careers with no pay are mostly military, which BLS does not survey.
 
 **Search:**
 - Postgres full-text search indexes on occupation titles, alternate titles and tasks.
@@ -142,4 +152,4 @@ data_sources           (source, version, loaded_at, attribution)
 |---|---|---|
 | OD-1 | ~~Which AI model~~ **Decided:** Claude Haiku 5.5 with reasoning off, after benchmarks and a side-by-side test ([ADR-0008](adr/0008-ai-model-choice.md)) | Done, Dec 4, 2026 |
 | OD-2 | **How to enforce the rate limit.** Options: the Vercel Firewall rate-limit rule (check what the Hobby plan includes), a small Redis store such as Upstash, or a Postgres counter, which would need a narrow, separate write permission. | During B4; becomes an ADR |
-| OD-3 | **Exact BLS fields and year, and the SOC mapping.** | During A2 |
+| OD-3 | ~~Exact BLS fields and year, and the SOC mapping~~ **Decided:** OEWS May 2025 national median, 10th–90th range and median hourly pay; Employment Projections 2025–35 % change and yearly openings; shared or wider-group figures are shown with the BLS title as a label (see the BLS link note in Step 6) | Done, Dec 4, 2026 |
