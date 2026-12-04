@@ -109,6 +109,17 @@ Coverage as loaded (Dec 4, 2026): pay for 995 of 1,016 careers (961 exact, 34 wi
 - Postgres full-text search indexes on occupation titles, alternate titles and tasks.
 - B-tree indexes on codes and Job Zone ([ADR-0003](adr/0003-retrieval-keyword-first.md)).
 
+**Retrieval functions (A3):** Preeti chose to keep search and ranking in the database. Four read-only SQL functions are called through the Supabase Data API from `lib/data/retrieval.ts`, a server-only Data Access Layer that validates every input first.
+
+| Function | Used by | What it returns |
+|---|---|---|
+| `search_occupations(q)` | C1, UC-2, UC-3 | Best-matching occupations for everyday wording, and what matched (title, alternate title or task) |
+| `match_interests(interests, job_zones, prefer_context, min_median_annual)` | UC-1, S-1 | Occupations ranked by the chosen RIASEC interests (80%) and preferred work settings (20%), with optional Job Zone and pay filters |
+| `related_by_skills(code)` | UC-3 | O*NET's related occupations for a past job, ranked by the share of their important skills and knowledge (importance ≥ 3 of 5) the past job already has, with shared skills and gaps (Preeti's choice) |
+| `career_profile(code)` | UC-2, UC-4 | One JSON record: description, Job Zone, 8 tasks, top skills, knowledge, interests, education, BLS pay and outlook with labels, and 5 related careers |
+
+All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a fixed empty `search_path`, cut text to 200 characters and cap result counts.
+
 **Security:**
 - RLS on every table, with a SELECT-only policy.
 - No write policies, so the app role cannot write ([ADR-0006](adr/0006-db-access-publishable-key-readonly-rls.md)).
