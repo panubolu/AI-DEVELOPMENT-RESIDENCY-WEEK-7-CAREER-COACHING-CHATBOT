@@ -1,0 +1,1012 @@
+{
+  "source": "O*NET 31.0 Database (August 2026 release) by USDOL/ETA, used under CC BY 4.0. O*NET is a trademark of USDOL/ETA.",
+  "records": {
+    "15-1252.00": {
+      "onet_soc_code": "15-1252.00",
+      "title": "Software Developers",
+      "description": "Research, design, and develop computer and network software or specialized utility programs. Analyze user needs and develop software solutions, applying principles and techniques of computer science, engineering, and mathematical analysis. Update software or enhance existing software capabilities. May work with computer hardware engineers to integrate hardware and software systems, and develop specifications and performance requirements. May maintain databases within an application area, working individually or coordinating database development as part of a team.",
+      "job_zone": 4,
+      "core_tasks": [
+        "Analyze user needs and software requirements to determine feasibility of design within time and cost constraints.",
+        "Develop or direct software system testing or validation procedures, programming, or documentation.",
+        "Confer with systems analysts, engineers, programmers and others to design systems and to obtain information on project limitations and capabilities, performance requirements and interfaces.",
+        "Modify existing software to correct errors, adapt it to new hardware, or upgrade interfaces and improve performance.",
+        "Prepare reports or correspondence concerning project specifications, activities, or status.",
+        "Analyze information to determine, recommend, and plan installation of a new system or modification of an existing system."
+      ],
+      "essential_skills": [
+        "Critical Thinking",
+        "Reading Comprehension",
+        "Active Learning",
+        "Active Listening",
+        "Writing",
+        "Speaking"
+      ],
+      "transferable_skills": [
+        "Programming",
+        "Judgment and Decision Making",
+        "Systems Analysis",
+        "Complex Problem Solving",
+        "Technology Design"
+      ],
+      "knowledge": [
+        "Computers and Electronics",
+        "Mathematics",
+        "Customer and Personal Service",
+        "English Language",
+        "Education and Training"
+      ],
+      "top_interests": [
+        "Investigative",
+        "Conventional",
+        "Realistic"
+      ],
+      "education_most_common": [
+        "Bachelor's Degree (85% of workers)",
+        "Associate's Degree or other 2-year degree (5% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "15-1299.08",
+          "title": "Computer Systems Engineers/Architects"
+        },
+        {
+          "onet_soc_code": "15-1211.00",
+          "title": "Computer Systems Analysts"
+        },
+        {
+          "onet_soc_code": "15-1253.00",
+          "title": "Software Quality Assurance Analysts and Testers"
+        },
+        {
+          "onet_soc_code": "15-1251.00",
+          "title": "Computer Programmers"
+        },
+        {
+          "onet_soc_code": "15-1242.00",
+          "title": "Database Administrators"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "15-2041.00": {
+      "onet_soc_code": "15-2041.00",
+      "title": "Statisticians",
+      "description": "Develop or apply mathematical or statistical theory and methods to collect, organize, interpret, and summarize numerical data to provide usable information. May specialize in fields such as biostatistics, agricultural statistics, business statistics, or economic statistics. Includes mathematical and survey statisticians.",
+      "job_zone": 5,
+      "core_tasks": [
+        "Analyze and interpret statistical data to identify significant differences in relationships among sources of information.",
+        "Evaluate the statistical methods and procedures used to obtain data to ensure validity, applicability, efficiency, and accuracy.",
+        "Report results of statistical analyses, including information in the form of graphs, charts, and tables.",
+        "Determine whether statistical methods are appropriate, based on user needs or research questions of interest.",
+        "Prepare data for processing by organizing information, checking for inaccuracies, and adjusting and weighting the raw data.",
+        "Develop and test experimental designs, sampling techniques, and analytical methods."
+      ],
+      "essential_skills": [
+        "Mathematics",
+        "Reading Comprehension",
+        "Critical Thinking",
+        "Active Listening",
+        "Speaking",
+        "Writing"
+      ],
+      "transferable_skills": [
+        "Complex Problem Solving",
+        "Judgment and Decision Making",
+        "Programming",
+        "Systems Analysis",
+        "Systems Evaluation"
+      ],
+      "knowledge": [
+        "Mathematics",
+        "Computers and Electronics",
+        "English Language",
+        "Education and Training",
+        "Administration and Management"
+      ],
+      "top_interests": [
+        "Investigative",
+        "Conventional",
+        "Realistic"
+      ],
+      "education_most_common": [
+        "Master's Degree (62% of workers)",
+        "Bachelor's Degree (14% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "15-2051.00",
+          "title": "Data Scientists"
+        },
+        {
+          "onet_soc_code": "15-2041.01",
+          "title": "Biostatisticians"
+        },
+        {
+          "onet_soc_code": "15-2051.02",
+          "title": "Clinical Data Managers"
+        },
+        {
+          "onet_soc_code": "15-2021.00",
+          "title": "Mathematicians"
+        },
+        {
+          "onet_soc_code": "19-1029.01",
+          "title": "Bioinformatics Scientists"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "15-2051.00": {
+      "onet_soc_code": "15-2051.00",
+      "title": "Data Scientists",
+      "description": "Develop and implement a set of techniques or analytics applications to transform raw data into meaningful information using data-oriented programming languages and visualization software. Apply data mining, data modeling, natural language processing, and machine learning to extract and analyze information from large structured and unstructured datasets. Visualize, interpret, and report data findings. May create dynamic data reports.",
+      "job_zone": 4,
+      "core_tasks": [
+        "Analyze, manipulate, or process large sets of data using statistical software.",
+        "Create graphs, charts, or other visualizations to convey the results of data analysis using specialized software.",
+        "Test, validate, and reformulate models to ensure accurate prediction of outcomes of interest.",
+        "Deliver oral or written presentations of the results of mathematical modeling and data analysis to management or other end users.",
+        "Recommend data-driven solutions to key stakeholders.",
+        "Identify business problems or management objectives that can be addressed through data analysis."
+      ],
+      "essential_skills": [
+        "Mathematics",
+        "Critical Thinking",
+        "Reading Comprehension",
+        "Speaking",
+        "Active Learning",
+        "Active Listening"
+      ],
+      "transferable_skills": [
+        "Complex Problem Solving",
+        "Programming",
+        "Judgment and Decision Making",
+        "Time Management",
+        "Social Perceptiveness"
+      ],
+      "knowledge": [
+        "Mathematics",
+        "Computers and Electronics",
+        "English Language",
+        "Engineering and Technology",
+        "Education and Training"
+      ],
+      "top_interests": [
+        "Investigative",
+        "Conventional",
+        "Artistic"
+      ],
+      "education_most_common": [],
+      "related_occupations": [
+        {
+          "onet_soc_code": "15-2041.00",
+          "title": "Statisticians"
+        },
+        {
+          "onet_soc_code": "43-9111.00",
+          "title": "Statistical Assistants"
+        },
+        {
+          "onet_soc_code": "13-2099.01",
+          "title": "Financial Quantitative Analysts"
+        },
+        {
+          "onet_soc_code": "15-2031.00",
+          "title": "Operations Research Analysts"
+        },
+        {
+          "onet_soc_code": "19-1029.01",
+          "title": "Bioinformatics Scientists"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "15-2051.01": {
+      "onet_soc_code": "15-2051.01",
+      "title": "Business Intelligence Analysts",
+      "description": "Produce financial and market intelligence by querying data repositories and generating periodic reports. Devise methods for identifying data patterns and trends in available information sources.",
+      "job_zone": 4,
+      "core_tasks": [
+        "Generate standard or custom reports summarizing business, financial, or economic data for review by executives, managers, clients, and other stakeholders.",
+        "Maintain or update business intelligence tools, databases, dashboards, systems, or methods.",
+        "Manage timely flow of business intelligence information to users.",
+        "Provide technical support for existing reports, dashboards, or other tools.",
+        "Identify and analyze industry or geographic trends with business strategy implications.",
+        "Document specifications for business intelligence or information technology reports, dashboards, or other outputs."
+      ],
+      "essential_skills": [
+        "Reading Comprehension",
+        "Active Listening",
+        "Speaking",
+        "Critical Thinking",
+        "Active Learning",
+        "Writing"
+      ],
+      "transferable_skills": [
+        "Judgment and Decision Making",
+        "Complex Problem Solving",
+        "Systems Analysis",
+        "Systems Evaluation",
+        "Time Management"
+      ],
+      "knowledge": [
+        "Computers and Electronics",
+        "Mathematics",
+        "English Language",
+        "Administration and Management",
+        "Customer and Personal Service"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Investigative",
+        "Enterprising"
+      ],
+      "education_most_common": [
+        "Bachelor's Degree (68% of workers)",
+        "Master's Degree (23% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "15-2051.00",
+          "title": "Data Scientists"
+        },
+        {
+          "onet_soc_code": "15-1211.00",
+          "title": "Computer Systems Analysts"
+        },
+        {
+          "onet_soc_code": "13-1161.00",
+          "title": "Market Research Analysts and Marketing Specialists"
+        },
+        {
+          "onet_soc_code": "43-9111.00",
+          "title": "Statistical Assistants"
+        },
+        {
+          "onet_soc_code": "11-2021.00",
+          "title": "Marketing Managers"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "19-4071.00": {
+      "onet_soc_code": "19-4071.00",
+      "title": "Forest and Conservation Technicians",
+      "description": "Provide technical assistance regarding the conservation of soil, water, forests, or related natural resources. May compile data pertaining to size, content, condition, and other characteristics of forest tracts under the direction of foresters, or train and lead forest workers in forest propagation and fire prevention and suppression. May assist conservation scientists in managing, improving, and protecting rangelands and wildlife habitats.",
+      "job_zone": 3,
+      "core_tasks": [
+        "Thin and space trees and control weeds and undergrowth, using manual tools and chemicals, or supervise workers performing these tasks.",
+        "Train and lead forest and conservation workers in seasonal activities, such as planting tree seedlings, putting out forest fires, and maintaining recreational facilities.",
+        "Provide information about, and enforce, regulations, such as those concerning environmental protection, resource utilization, fire safety, and accident prevention.",
+        "Patrol park or forest areas to protect resources and prevent damage.",
+        "Map forest tract data using digital mapping systems."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Critical Thinking",
+        "Reading Comprehension",
+        "Speaking",
+        "Monitoring",
+        "Writing"
+      ],
+      "transferable_skills": [
+        "Judgment and Decision Making",
+        "Time Management",
+        "Social Perceptiveness",
+        "Coordination",
+        "Instructing"
+      ],
+      "knowledge": [
+        "Public Safety and Security",
+        "English Language",
+        "Customer and Personal Service",
+        "Law and Government",
+        "Administration and Management"
+      ],
+      "top_interests": [
+        "Realistic",
+        "Conventional",
+        "Investigative"
+      ],
+      "education_most_common": [
+        "High School Diploma or the equivalent (such as a GED) (35% of workers)",
+        "Associate's Degree or other 2-year degree (35% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "19-1032.00",
+          "title": "Foresters"
+        },
+        {
+          "onet_soc_code": "19-1031.02",
+          "title": "Range Managers"
+        },
+        {
+          "onet_soc_code": "45-4011.00",
+          "title": "Forest and Conservation Workers"
+        },
+        {
+          "onet_soc_code": "19-1031.00",
+          "title": "Conservation Scientists"
+        },
+        {
+          "onet_soc_code": "33-2022.00",
+          "title": "Forest Fire Inspectors and Prevention Specialists"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "29-1141.00": {
+      "onet_soc_code": "29-1141.00",
+      "title": "Registered Nurses",
+      "description": "Assess patient health problems and needs, develop and implement nursing care plans, and maintain medical records. Administer nursing care to ill, injured, convalescent, or disabled patients. May advise patients on health maintenance and disease prevention or provide case management. Licensing or registration required.",
+      "job_zone": 4,
+      "core_tasks": [
+        "Record patients' medical information and vital signs.",
+        "Administer medications to patients and monitor patients for reactions or side effects.",
+        "Maintain accurate, detailed reports and records.",
+        "Monitor, record, and report symptoms or changes in patients' conditions.",
+        "Provide health care, first aid, immunizations, or assistance in convalescence or rehabilitation in locations such as schools, hospitals, or industry.",
+        "Consult and coordinate with healthcare team members to assess, plan, implement, or evaluate patient care plans."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Critical Thinking",
+        "Reading Comprehension",
+        "Writing",
+        "Monitoring"
+      ],
+      "transferable_skills": [
+        "Social Perceptiveness",
+        "Coordination",
+        "Service Orientation",
+        "Judgment and Decision Making",
+        "Complex Problem Solving"
+      ],
+      "knowledge": [
+        "Psychology",
+        "Customer and Personal Service",
+        "Medicine and Dentistry",
+        "English Language",
+        "Administrative"
+      ],
+      "top_interests": [
+        "Social",
+        "Conventional",
+        "Investigative"
+      ],
+      "education_most_common": [
+        "Bachelor's Degree (56% of workers)",
+        "Post-Secondary Certificate (23% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "29-1141.01",
+          "title": "Acute Care Nurses"
+        },
+        {
+          "onet_soc_code": "29-1171.00",
+          "title": "Nurse Practitioners"
+        },
+        {
+          "onet_soc_code": "29-1141.03",
+          "title": "Critical Care Nurses"
+        },
+        {
+          "onet_soc_code": "29-1141.04",
+          "title": "Clinical Nurse Specialists"
+        },
+        {
+          "onet_soc_code": "29-2061.00",
+          "title": "Licensed Practical and Licensed Vocational Nurses"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "31-9092.00": {
+      "onet_soc_code": "31-9092.00",
+      "title": "Medical Assistants",
+      "description": "Perform administrative and certain clinical duties under the direction of a physician. Administrative duties may include scheduling appointments, maintaining medical records, billing, and coding information for insurance purposes. Clinical duties may include taking and recording vital signs and medical histories, preparing patients for examination, drawing blood, and administering medications as directed by physician.",
+      "job_zone": 3,
+      "core_tasks": [
+        "Interview patients to obtain medical information and measure their vital signs, weight, and height.",
+        "Clean and sterilize instruments and dispose of contaminated supplies.",
+        "Record patients' medical history, vital statistics, or information such as test results in medical records.",
+        "Explain treatment procedures, medications, diets, or physicians' instructions to patients.",
+        "Prepare treatment rooms for patient examinations, keeping the rooms neat and clean.",
+        "Collect blood, tissue, or other laboratory specimens, log the specimens, and prepare them for testing."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Reading Comprehension",
+        "Critical Thinking",
+        "Monitoring",
+        "Writing"
+      ],
+      "transferable_skills": [
+        "Social Perceptiveness",
+        "Coordination",
+        "Service Orientation",
+        "Instructing",
+        "Complex Problem Solving"
+      ],
+      "knowledge": [
+        "English Language",
+        "Customer and Personal Service",
+        "Medicine and Dentistry",
+        "Administrative",
+        "Computers and Electronics"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Social",
+        "Realistic"
+      ],
+      "education_most_common": [
+        "Post-Secondary Certificate (45% of workers)",
+        "High School Diploma or the equivalent (such as a GED) (21% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "29-9093.00",
+          "title": "Surgical Assistants"
+        },
+        {
+          "onet_soc_code": "29-2057.00",
+          "title": "Ophthalmic Medical Technicians"
+        },
+        {
+          "onet_soc_code": "29-1141.00",
+          "title": "Registered Nurses"
+        },
+        {
+          "onet_soc_code": "29-2061.00",
+          "title": "Licensed Practical and Licensed Vocational Nurses"
+        },
+        {
+          "onet_soc_code": "29-2031.00",
+          "title": "Cardiovascular Technologists and Technicians"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "37-3011.00": {
+      "onet_soc_code": "37-3011.00",
+      "title": "Landscaping and Groundskeeping Workers",
+      "description": "Landscape or maintain grounds of property using hand or power tools or equipment. Workers typically perform a variety of tasks, which may include any combination of the following: sod laying, mowing, trimming, planting, watering, fertilizing, digging, raking, sprinkler installation, and installation of mortarless segmental concrete masonry wall units.",
+      "job_zone": 2,
+      "core_tasks": [
+        "Mow or edge lawns, using power mowers or edgers.",
+        "Operate vehicles or powered equipment, such as mowers, tractors, twin-axle vehicles, snow blowers, chainsaws, electric clippers, sod cutters, or pruning saws.",
+        "Use hand tools, such as shovels, rakes, pruning saws, saws, hedge or brush trimmers, or axes.",
+        "Prune or trim trees, shrubs, or hedges, using shears, pruners, or chain saws.",
+        "Gather and remove litter.",
+        "Trim or pick flowers and clean flower beds."
+      ],
+      "essential_skills": [
+        "Critical Thinking",
+        "Active Listening",
+        "Speaking",
+        "Monitoring",
+        "Reading Comprehension",
+        "Active Learning"
+      ],
+      "transferable_skills": [
+        "Operation and Control",
+        "Operations Monitoring",
+        "Social Perceptiveness",
+        "Coordination",
+        "Equipment Selection"
+      ],
+      "knowledge": [
+        "Customer and Personal Service",
+        "Mechanical",
+        "Chemistry",
+        "Building and Construction",
+        "English Language"
+      ],
+      "top_interests": [
+        "Realistic",
+        "Conventional",
+        "Artistic"
+      ],
+      "education_most_common": [],
+      "related_occupations": [
+        {
+          "onet_soc_code": "37-3012.00",
+          "title": "Pesticide Handlers, Sprayers, and Applicators, Vegetation"
+        },
+        {
+          "onet_soc_code": "37-3013.00",
+          "title": "Tree Trimmers and Pruners"
+        },
+        {
+          "onet_soc_code": "45-2092.00",
+          "title": "Farmworkers and Laborers, Crop, Nursery, and Greenhouse"
+        },
+        {
+          "onet_soc_code": "37-1012.00",
+          "title": "First-Line Supervisors of Landscaping, Lawn Service, and Groundskeeping Workers"
+        },
+        {
+          "onet_soc_code": "45-2091.00",
+          "title": "Agricultural Equipment Operators"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "41-2011.00": {
+      "onet_soc_code": "41-2011.00",
+      "title": "Cashiers",
+      "description": "Receive and disburse money in establishments other than financial institutions. May use electronic scanners, cash registers, or related equipment. May process credit or debit card transactions and validate checks.",
+      "job_zone": 2,
+      "core_tasks": [
+        "Receive payment by cash, check, credit cards, vouchers, or automatic debits.",
+        "Greet customers entering establishments.",
+        "Issue receipts, refunds, credits, or change due to customers.",
+        "Assist customers by providing information and resolving their complaints.",
+        "Monitor checkout stations to ensure they have adequate cash available and are staffed appropriately.",
+        "Establish or identify prices of goods, services, or admission, and tabulate bills, using calculators, cash registers, or optical price scanners."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Reading Comprehension",
+        "Critical Thinking",
+        "Mathematics",
+        "Monitoring"
+      ],
+      "transferable_skills": [
+        "Service Orientation",
+        "Social Perceptiveness",
+        "Coordination",
+        "Time Management",
+        "Judgment and Decision Making"
+      ],
+      "knowledge": [
+        "Customer and Personal Service",
+        "English Language",
+        "Sales and Marketing",
+        "Administration and Management",
+        "Mathematics"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Enterprising",
+        "Realistic"
+      ],
+      "education_most_common": [
+        "High School Diploma or the equivalent (such as a GED) (44% of workers)",
+        "Less than a High School Diploma (37% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "41-2021.00",
+          "title": "Counter and Rental Clerks"
+        },
+        {
+          "onet_soc_code": "43-3071.00",
+          "title": "Tellers"
+        },
+        {
+          "onet_soc_code": "43-4051.00",
+          "title": "Customer Service Representatives"
+        },
+        {
+          "onet_soc_code": "41-2031.00",
+          "title": "Retail Salespersons"
+        },
+        {
+          "onet_soc_code": "41-1011.00",
+          "title": "First-Line Supervisors of Retail Sales Workers"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "43-3031.00": {
+      "onet_soc_code": "43-3031.00",
+      "title": "Bookkeeping, Accounting, and Auditing Clerks",
+      "description": "Compute, classify, and record numerical data to keep financial records complete. Perform any combination of routine calculating, posting, and verifying duties to obtain primary financial data for use in maintaining accounting records. May also check the accuracy of figures, calculations, and postings pertaining to business transactions recorded by other workers.",
+      "job_zone": 3,
+      "core_tasks": [
+        "Operate computers programmed with accounting software to record, store, and analyze information.",
+        "Check figures, postings, and documents for correct entry, mathematical accuracy, and proper codes.",
+        "Comply with federal, state, and company policies, procedures, and regulations.",
+        "Operate 10-key calculators, typewriters, and copy machines to perform calculations and produce documents.",
+        "Receive, record, and bank cash, checks, and vouchers.",
+        "Code documents according to company procedures."
+      ],
+      "essential_skills": [
+        "Mathematics",
+        "Reading Comprehension",
+        "Active Listening",
+        "Critical Thinking",
+        "Writing",
+        "Speaking"
+      ],
+      "transferable_skills": [
+        "Time Management",
+        "Coordination",
+        "Service Orientation",
+        "Complex Problem Solving",
+        "Social Perceptiveness"
+      ],
+      "knowledge": [
+        "Customer and Personal Service",
+        "Administrative",
+        "Mathematics",
+        "English Language",
+        "Economics and Accounting"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Enterprising",
+        "Investigative"
+      ],
+      "education_most_common": [
+        "High School Diploma or the equivalent (such as a GED) (41% of workers)",
+        "Post-Secondary Certificate (21% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "43-3021.00",
+          "title": "Billing and Posting Clerks"
+        },
+        {
+          "onet_soc_code": "43-3051.00",
+          "title": "Payroll and Timekeeping Clerks"
+        },
+        {
+          "onet_soc_code": "43-4011.00",
+          "title": "Brokerage Clerks"
+        },
+        {
+          "onet_soc_code": "43-4041.00",
+          "title": "Credit Authorizers, Checkers, and Clerks"
+        },
+        {
+          "onet_soc_code": "43-9061.00",
+          "title": "Office Clerks, General"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "43-3071.00": {
+      "onet_soc_code": "43-3071.00",
+      "title": "Tellers",
+      "description": "Receive and pay out money. Keep records of money and negotiable instruments involved in a financial institution's various transactions.",
+      "job_zone": 2,
+      "core_tasks": [
+        "Balance currency, coin, and checks in cash drawers at ends of shifts and calculate daily transactions, using computers, calculators, or adding machines.",
+        "Receive checks and cash for deposit, verify amounts, and check accuracy of deposit slips.",
+        "Monitor bank vaults to ensure cash balances are correct.",
+        "Cash checks and pay out money after verifying that signatures are correct, that written and numerical amounts agree, and that accounts have sufficient funds.",
+        "Count currency, coins, and checks received, by hand or using currency-counting machine, to prepare them for deposit or shipment to branch banks or the Federal Reserve Bank.",
+        "Enter customers' transactions into computers to record transactions and issue computer-generated receipts."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Reading Comprehension",
+        "Critical Thinking",
+        "Monitoring",
+        "Writing"
+      ],
+      "transferable_skills": [
+        "Social Perceptiveness",
+        "Service Orientation",
+        "Time Management",
+        "Coordination",
+        "Instructing"
+      ],
+      "knowledge": [
+        "Customer and Personal Service",
+        "English Language",
+        "Mathematics",
+        "Economics and Accounting",
+        "Public Safety and Security"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Enterprising",
+        "Social"
+      ],
+      "education_most_common": [
+        "High School Diploma or the equivalent (such as a GED) (73% of workers)",
+        "Some College Courses (9% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "43-4141.00",
+          "title": "New Accounts Clerks"
+        },
+        {
+          "onet_soc_code": "41-2011.00",
+          "title": "Cashiers"
+        },
+        {
+          "onet_soc_code": "43-4041.00",
+          "title": "Credit Authorizers, Checkers, and Clerks"
+        },
+        {
+          "onet_soc_code": "43-3031.00",
+          "title": "Bookkeeping, Accounting, and Auditing Clerks"
+        },
+        {
+          "onet_soc_code": "43-4011.00",
+          "title": "Brokerage Clerks"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "43-4011.00": {
+      "onet_soc_code": "43-4011.00",
+      "title": "Brokerage Clerks",
+      "description": "Perform duties related to the purchase, sale, or holding of securities. Duties include writing orders for stock purchases or sales, computing transfer taxes, verifying stock transactions, accepting and delivering securities, tracking stock price fluctuations, computing equity, distributing dividends, and keeping records of daily transactions and holdings.",
+      "job_zone": 3,
+      "core_tasks": [
+        "Correspond with customers and confer with coworkers to answer inquiries, discuss market fluctuations, or resolve account problems.",
+        "Document security transactions, such as purchases, sales, conversions, redemptions, or payments, using computers, accounting ledgers, or certificate records.",
+        "File, type, or operate standard office machines.",
+        "Perform clerical tasks, such as answering phones or distributing mail.",
+        "Prepare forms, such as receipts, withdrawal orders, transmittal papers, or transfer confirmations, based on transaction requests from stockholders."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Reading Comprehension",
+        "Critical Thinking",
+        "Writing",
+        "Monitoring"
+      ],
+      "transferable_skills": [
+        "Time Management",
+        "Social Perceptiveness",
+        "Service Orientation",
+        "Judgment and Decision Making",
+        "Coordination"
+      ],
+      "knowledge": [
+        "English Language",
+        "Customer and Personal Service",
+        "Mathematics",
+        "Computers and Electronics",
+        "Economics and Accounting"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Enterprising",
+        "Social"
+      ],
+      "education_most_common": [
+        "Bachelor's Degree (38% of workers)",
+        "High School Diploma or the equivalent (such as a GED) (29% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "41-3031.00",
+          "title": "Securities, Commodities, and Financial Services Sales Agents"
+        },
+        {
+          "onet_soc_code": "43-4141.00",
+          "title": "New Accounts Clerks"
+        },
+        {
+          "onet_soc_code": "43-3031.00",
+          "title": "Bookkeeping, Accounting, and Auditing Clerks"
+        },
+        {
+          "onet_soc_code": "43-4051.00",
+          "title": "Customer Service Representatives"
+        },
+        {
+          "onet_soc_code": "43-3071.00",
+          "title": "Tellers"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "43-4041.00": {
+      "onet_soc_code": "43-4041.00",
+      "title": "Credit Authorizers, Checkers, and Clerks",
+      "description": "Authorize credit charges against customers' accounts. Investigate history and credit standing of individuals or business establishments applying for credit. May interview applicants to obtain personal and financial data, determine credit worthiness, process applications, and notify customers of acceptance or rejection of credit.",
+      "job_zone": 2,
+      "core_tasks": [
+        "Keep records of customers' charges and payments.",
+        "Compile and analyze credit information gathered by investigation.",
+        "Obtain information about potential creditors from banks, credit bureaus, and other credit services, and provide reciprocal information if requested.",
+        "Interview credit applicants by telephone or in person to obtain personal and financial data needed to complete credit report."
+      ],
+      "essential_skills": [
+        "Reading Comprehension",
+        "Active Listening",
+        "Speaking",
+        "Critical Thinking",
+        "Writing",
+        "Monitoring"
+      ],
+      "transferable_skills": [
+        "Social Perceptiveness",
+        "Time Management",
+        "Coordination",
+        "Service Orientation",
+        "Judgment and Decision Making"
+      ],
+      "knowledge": [
+        "Customer and Personal Service",
+        "English Language",
+        "Mathematics",
+        "Law and Government",
+        "Administrative"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Enterprising",
+        "Social"
+      ],
+      "education_most_common": [],
+      "related_occupations": [
+        {
+          "onet_soc_code": "13-2041.00",
+          "title": "Credit Analysts"
+        },
+        {
+          "onet_soc_code": "43-4131.00",
+          "title": "Loan Interviewers and Clerks"
+        },
+        {
+          "onet_soc_code": "13-2072.00",
+          "title": "Loan Officers"
+        },
+        {
+          "onet_soc_code": "43-3011.00",
+          "title": "Bill and Account Collectors"
+        },
+        {
+          "onet_soc_code": "13-2071.00",
+          "title": "Credit Counselors"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "43-4141.00": {
+      "onet_soc_code": "43-4141.00",
+      "title": "New Accounts Clerks",
+      "description": "Interview persons desiring to open accounts in financial institutions. Explain account services available to prospective customers and assist them in preparing applications.",
+      "job_zone": 3,
+      "core_tasks": [
+        "Perform teller duties as required.",
+        "Compile information about new accounts, enter account information into computers, and file related forms or other documents.",
+        "Collect and record customer deposits and fees and issue receipts, using computers.",
+        "Inform customers of procedures for applying for services, such as ATM cards, direct deposit of checks, and certificates of deposit.",
+        "Answer customers' questions and explain available services, such as deposit accounts, bonds, and securities.",
+        "Interview customers to obtain information needed for opening accounts or renting safe-deposit boxes."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Reading Comprehension",
+        "Critical Thinking",
+        "Monitoring",
+        "Writing"
+      ],
+      "transferable_skills": [
+        "Service Orientation",
+        "Social Perceptiveness",
+        "Coordination",
+        "Persuasion",
+        "Judgment and Decision Making"
+      ],
+      "knowledge": [
+        "Customer and Personal Service",
+        "Sales and Marketing",
+        "Administrative",
+        "English Language",
+        "Computers and Electronics"
+      ],
+      "top_interests": [
+        "Conventional",
+        "Enterprising",
+        "Social"
+      ],
+      "education_most_common": [
+        "High School Diploma or the equivalent (such as a GED) (46% of workers)",
+        "Some College Courses (28% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "43-3071.00",
+          "title": "Tellers"
+        },
+        {
+          "onet_soc_code": "43-4011.00",
+          "title": "Brokerage Clerks"
+        },
+        {
+          "onet_soc_code": "41-3091.00",
+          "title": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel"
+        },
+        {
+          "onet_soc_code": "43-4051.00",
+          "title": "Customer Service Representatives"
+        },
+        {
+          "onet_soc_code": "41-3031.00",
+          "title": "Securities, Commodities, and Financial Services Sales Agents"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    },
+    "47-2111.00": {
+      "onet_soc_code": "47-2111.00",
+      "title": "Electricians",
+      "description": "Install, maintain, and repair electrical wiring, equipment, and fixtures. Ensure that work is in accordance with relevant codes. May install or service street lights, intercom systems, or electrical control systems.",
+      "job_zone": 3,
+      "core_tasks": [
+        "Prepare sketches or follow blueprints to determine the location of wiring or equipment and to ensure conformance to building and safety codes.",
+        "Place conduit, pipes, or tubing, inside designated partitions, walls, or other concealed areas, and pull insulated wires or cables through the conduit to complete circuits between boxes.",
+        "Work from ladders, scaffolds, or roofs to install, maintain, or repair electrical wiring, equipment, or fixtures.",
+        "Use a variety of tools or equipment, such as power construction equipment, measuring devices, power tools, and testing equipment, such as oscilloscopes, ammeters, or test lamps.",
+        "Assemble, install, test, or maintain electrical or electronic wiring, equipment, appliances, apparatus, or fixtures, using hand tools or power tools.",
+        "Connect wires to circuit breakers, transformers, or other components."
+      ],
+      "essential_skills": [
+        "Active Listening",
+        "Speaking",
+        "Critical Thinking",
+        "Active Learning",
+        "Reading Comprehension",
+        "Monitoring"
+      ],
+      "transferable_skills": [
+        "Troubleshooting",
+        "Repairing",
+        "Installation",
+        "Quality Control Analysis",
+        "Judgment and Decision Making"
+      ],
+      "knowledge": [
+        "Building and Construction",
+        "Administration and Management",
+        "Mechanical",
+        "Mathematics",
+        "Design"
+      ],
+      "top_interests": [
+        "Realistic",
+        "Conventional",
+        "Investigative"
+      ],
+      "education_most_common": [
+        "Post-Secondary Certificate (62% of workers)",
+        "High School Diploma or the equivalent (such as a GED) (31% of workers)"
+      ],
+      "related_occupations": [
+        {
+          "onet_soc_code": "27-4015.00",
+          "title": "Lighting Technicians"
+        },
+        {
+          "onet_soc_code": "47-3013.00",
+          "title": "Helpers--Electricians"
+        },
+        {
+          "onet_soc_code": "47-2152.00",
+          "title": "Plumbers, Pipefitters, and Steamfitters"
+        },
+        {
+          "onet_soc_code": "49-9051.00",
+          "title": "Electrical Power-Line Installers and Repairers"
+        },
+        {
+          "onet_soc_code": "49-2092.00",
+          "title": "Electric Motor, Power Tool, and Related Repairers"
+        }
+      ],
+      "pay_and_outlook": "Not included in this sample (BLS data is loaded later)."
+    }
+  }
+}
