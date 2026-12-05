@@ -181,7 +181,7 @@ All six are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a 
 
 | Piece | Where | Notes |
 |---|---|---|
-| UI and service layer | Vercel (Hobby) | Server-only environment variables: `OPENROUTER_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (none with `NEXT_PUBLIC_`) |
+| UI and service layer | Vercel (Hobby) | Server-only environment variables: `OPENROUTER_API_KEY`, `AI_MODEL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (none with `NEXT_PUBLIC_`). **Private** (Preeti's choice, [ADR-0015](adr/0015-private-deploy-and-security-headers.md)): Vercel Authentication on all deployments, testers use the one shareable link. Security headers including a strict CSP on every response. Setup: [docs/setup/vercel-deploy.md](setup/vercel-deploy.md) |
 | Database | Supabase (Free) | Postgres with RLS; SSL enforced |
 | AI | OpenRouter | Key with a hard credit limit, so the $10/month budget can't be exceeded |
 | Code | GitHub | Protected `main`, PRs, Dependabot, CI |
