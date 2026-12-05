@@ -1,4 +1,5 @@
 import "server-only";
+import { GatewayError } from "./gateway-error";
 import { createStreamParser, type Usage } from "./openrouter-stream";
 
 // The only place the app talks to the AI model (ADR-0005, ADR-0008).
@@ -10,15 +11,7 @@ const DEFAULT_MODEL = "anthropic/claude-haiku-5.5";
 const TIMEOUT_MS = 25_000; // under the route's maxDuration, so the user always gets a message
 const ROUTE_TIMEOUT_MS = 10_000; // routing is short; leaves time for the answer within maxDuration
 
-export type GatewayFailure = "config" | "http" | "timeout" | "stream" | "empty";
-
-export class GatewayError extends Error {
-  constructor(public readonly reason: GatewayFailure) {
-    // Never include the key, the prompt or the provider's reply in the message.
-    super("The answer service is not available right now.");
-    this.name = "GatewayError";
-  }
-}
+export { GatewayError, type GatewayFailure } from "./gateway-error";
 
 type StreamInput = {
   system: string;

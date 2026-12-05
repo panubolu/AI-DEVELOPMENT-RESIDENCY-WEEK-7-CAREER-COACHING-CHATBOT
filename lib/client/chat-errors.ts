@@ -10,6 +10,17 @@ export const RATE_LIMIT_MESSAGE =
 
 const FALLBACK = "Something went wrong. Please try again.";
 
+/**
+ * The stream ended with neither a "done" nor an "error" event (Wi-Fi dropped, tab slept,
+ * the function hit its time limit). Show this with "Try again" and keep the user's message (NFR-R1).
+ */
+export const CONNECTION_LOST_MESSAGE = "The connection dropped before the answer finished. Please try again.";
+
+/** Which failures can be fixed by sending the same request again (NFR-R1: "Try again"). */
+export function canRetry(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
 const BY_STATUS: Record<number, string> = {
   403: "This chat only works on its own website.",
   413: "That message is too long. Please shorten it and try again.",

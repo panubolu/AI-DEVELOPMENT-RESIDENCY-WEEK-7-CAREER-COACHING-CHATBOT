@@ -5,7 +5,7 @@ import type { CareerRef } from "./chat-request";
 import type { ChatEvent } from "./events";
 import { findCareer } from "./find-career";
 import { CLAIMS_USER_SKILL, factsFrom } from "./grounding";
-import { experienceNextSteps } from "./next-steps";
+import { experienceNextSteps, withTryAgain } from "./next-steps";
 import { EXPERIENCE_SYSTEM, experienceRecord, experienceUserMessage } from "./prompts/experience";
 import { experienceSafeSummary } from "./safe-summary";
 import { experienceSources } from "./sources";
@@ -40,19 +40,21 @@ export async function* relatedCareersJourney(
 
   const framing = req.similar ? "similar" : "past_job";
   yield { type: "status", message: `Found ${related.length} careers related to ${start.title}. Writing your answer…` };
-  const ok = yield* guardedAnswer({
+  const outcome = yield* guardedAnswer({
     system: EXPERIENCE_SYSTEM,
     user: experienceUserMessage(start, related, framing, req.question),
     // UC-3 acceptance criterion, enforced in code: never claim the user has a skill.
     facts: factsFrom(experienceRecord(start, related, framing), start.onet_soc_code, CLAIMS_USER_SKILL),
-    safeSummary: () => experienceSafeSummary(start, related),
+    safeSummary: (reason) => experienceSafeSummary(start, related, reason),
     signal,
     purpose: "experience",
     maxTokens: 800, // 5 careers plus sources: 600 cut the sources off in live testing
   });
-  if (!ok) return;
+  if (outcome === "stopped") return;
 
   yield { type: "sources", sources: experienceSources(start, related) };
-  yield { type: "next_steps", options: experienceNextSteps(related, req.similar ? null : start.onet_soc_code) };
+  const retry = { journey: "experience" as const, code: start.onet_soc_code, similar: req.similar, question: req.question };
+  const steps = experienceNextSteps(related, req.similar ? null : start.onet_soc_code);
+  yield { type: "next_steps", options: withTryAgain(retry, steps, outcome === "unavailable") };
   yield { type: "done" };
 }

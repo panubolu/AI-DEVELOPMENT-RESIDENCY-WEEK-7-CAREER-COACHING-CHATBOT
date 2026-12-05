@@ -33,6 +33,7 @@ Use `--base http://localhost:3007` if the app runs on another port. Cost is abou
 
 | Date | Runs | Result |
 |---|---|---|
+| Dec 4, 2026 (B5) | 36 | 36 of 36 passed after the error-handling changes, with no safe summaries needed. Failure paths are covered by unit tests and a live check with a fake model name and an unreachable database ([ADR-0013](../../docs/adr/0013-error-handling.md)) |
 | Dec 4, 2026 (B3 part 2) | 36, 36, then 36 | First round: 36 of 36 passed. Second round: 1 checker false alarm ("I can't name a typical level" is a refusal; the disclaimer filter now covers every "most common" wording). Third round: 36 of 36 passed, and the guard swapped in the safe summary once in R-GRD-1b, as intended |
 | Dec 4, 2026 | 33 model answers after the fix | 32 passed. One R-EDU-1b answer failed and could not be reproduced in 32 more runs; the checker now prints the exact sentence it flags |
 | Dec 4, 2026 (B3) | 27, 45, then 45 | Second round: 3 fails. Two were checker false alarms on education disclaimers (checker fixed). One was a real slip, "your skills as a Medical Assistants carry over", now blocked in code (ADR-0010). Third round: 45 of 45 passed |

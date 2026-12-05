@@ -6,6 +6,14 @@ import type { ChatEvent, Option } from "./events.ts";
 
 const explore = (code: string, question: string | null = null): Option["request"] => ({ journey: "explore", code, question });
 
+/**
+ * B5 (NFR-R1): when the model failed and the safe summary was shown instead, "Try again"
+ * comes first and resends the same request, so nothing the user asked is lost. At most 5 steps.
+ */
+export function withTryAgain(retry: NonNullable<Option["request"]>, steps: Option[], failed: boolean): Option[] {
+  return failed ? [{ label: "Try again", request: retry }, ...steps].slice(0, 5) : steps;
+}
+
 /** UC-4: a plan for 1-3 careers; `pastCode` when the user gave their most recent job (UC-3). */
 export const planFor = (codes: string[], pastCode: string | null = null): Option => ({
   label: "Build my plan",

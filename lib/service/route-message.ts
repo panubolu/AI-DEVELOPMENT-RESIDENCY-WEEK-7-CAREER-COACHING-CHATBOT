@@ -38,7 +38,7 @@ export async function* routeMessage(message: string, signal: AbortSignal): Async
   } catch (err) {
     if (signal.aborted) return;
     if (err instanceof GatewayError) {
-      yield { type: "error", message: "I couldn't read your question just now. Please try again in a minute." };
+      yield { type: "error", message: "I couldn't read your question just now. Please try again in a minute.", retry: true };
       return;
     }
     throw err;

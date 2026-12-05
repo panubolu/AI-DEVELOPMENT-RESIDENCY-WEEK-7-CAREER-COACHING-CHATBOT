@@ -36,4 +36,5 @@ export async function* findCareer(
 export const DATA_UNAVAILABLE: ChatEvent = {
   type: "error",
   message: "Career data isn't available right now. Please try again in a minute.",
+  retry: true,
 };

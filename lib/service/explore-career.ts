@@ -5,7 +5,7 @@ import type { CareerRef } from "./chat-request";
 import type { ChatEvent } from "./events";
 import { findCareer } from "./find-career";
 import { factsFrom } from "./grounding";
-import { exploreNextSteps } from "./next-steps";
+import { exploreNextSteps, withTryAgain } from "./next-steps";
 import { EXPLORE_SYSTEM, exploreRecord, exploreUserMessage } from "./prompts/explore";
 import { safeSummary } from "./safe-summary";
 import { careerNotices, careerSources } from "./sources";
@@ -35,18 +35,22 @@ export async function* exploreCareer(
   }
 
   yield { type: "status", message: `Found ${profile.title}. Writing your answer…` };
-  const ok = yield* guardedAnswer({
+  const outcome = yield* guardedAnswer({
     system: EXPLORE_SYSTEM,
     user: exploreUserMessage(profile, req.question),
     facts: factsFrom(exploreRecord(profile), profile.onet_soc_code),
-    safeSummary: () => safeSummary(profile),
+    safeSummary: (reason) => safeSummary(profile, reason),
     signal,
     purpose: "explore",
   });
-  if (!ok) return;
+  if (outcome === "stopped") return;
 
   yield* careerNotices(profile);
   yield { type: "sources", sources: careerSources(profile) };
-  yield { type: "next_steps", options: exploreNextSteps(profile.onet_soc_code, found.alternatives) };
+  const retry = { journey: "explore" as const, code: profile.onet_soc_code, question: req.question };
+  yield {
+    type: "next_steps",
+    options: withTryAgain(retry, exploreNextSteps(profile.onet_soc_code, found.alternatives), outcome === "unavailable"),
+  };
   yield { type: "done" };
 }
