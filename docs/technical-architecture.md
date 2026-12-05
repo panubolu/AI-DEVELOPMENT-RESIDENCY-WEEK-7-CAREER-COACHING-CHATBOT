@@ -134,6 +134,12 @@ All six are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a 
   - Opening screen with three journey buttons and the attribution footer.
   - Chat view with streaming answers, a progress status (polite live region), expandable answer sections, source chips and next-step buttons.
   - Plan view with Copy and Print.
+- **Built (F1–F3, D1, E1, [ADR-0014](adr/0014-chat-screen.md)):**
+  - **Preeti's choices:** calm blue light theme; fit questions one per chat turn; designed in code and reviewed live.
+  - **Code layout:**
+    - `app/page.tsx` is static, with the attribution footer.
+    - `app/components/` holds `Chat`, `BotAnswer`, `AnswerText` and `FitQuestion`.
+    - `lib/client/` holds the pure helpers: stream reader, answer formatter (no HTML), fit questions, chat state and error messages.
 - **No secrets and no direct database or AI access in the browser.** The UI calls only our own `/api/chat` route.
 - The chat history is kept in browser memory for the open tab only ([D-5](requirements/04-decisions-and-assumptions.md)).
 
