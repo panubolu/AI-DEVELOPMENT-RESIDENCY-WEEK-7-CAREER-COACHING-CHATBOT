@@ -1,11 +1,16 @@
 // The tappable follow-ups and choices that end each turn (UC rule 1: the app leads).
 // Built by code, never by the model. Pure, so it can be unit-tested with `node --test`.
-// "Build my plan" (UC-4) is added in the second B3 pull request.
 
 import type { RelatedCareer, SearchHit } from "../data/retrieval.ts";
 import type { ChatEvent, Option } from "./events.ts";
 
 const explore = (code: string, question: string | null = null): Option["request"] => ({ journey: "explore", code, question });
+
+/** UC-4: a plan for 1-3 careers; `pastCode` when the user gave their most recent job (UC-3). */
+export const planFor = (codes: string[], pastCode: string | null = null): Option => ({
+  label: "Build my plan",
+  request: { journey: "plan", codes: codes.slice(0, 3), answers: null, past_code: pastCode },
+});
 
 /** UC-2: after an answer about one career. `alternatives` are close search matches ("Did you mean...?"). */
 export function exploreNextSteps(code: string, alternatives: SearchHit[] = []): Option[] {
@@ -13,15 +18,20 @@ export function exploreNextSteps(code: string, alternatives: SearchHit[] = []): 
     { label: "Skills I'd need", request: explore(code, "What skills and knowledge do I need for this career?") },
     { label: "Pay and outlook", request: explore(code, "What are the pay and job outlook?") },
     { label: "Careers like this", request: { journey: "experience", code, similar: true, question: null } },
+    planFor([code]),
   ];
   for (const alt of alternatives.slice(0, 1)) steps.push({ label: `Did you mean ${alt.title}?`, request: explore(alt.onet_soc_code) });
   return steps;
 }
 
-/** UC-3: tell me more about the top related careers, then start over with another job. */
-export function experienceNextSteps(related: RelatedCareer[]): Option[] {
+/**
+ * UC-3: tell me more about the top related careers, a plan for the top 3, or another job.
+ * `pastCode` is the user's most recent job; null for "Careers like this" (not their job).
+ */
+export function experienceNextSteps(related: RelatedCareer[], pastCode: string | null): Option[] {
   return [
-    ...related.slice(0, 3).map((r) => ({ label: `Tell me more: ${r.title}`, request: explore(r.onet_soc_code) })),
+    ...related.slice(0, 2).map((r) => ({ label: `Tell me more: ${r.title}`, request: explore(r.onet_soc_code) })),
+    planFor(related.map((r) => r.onet_soc_code), pastCode),
     { label: "Try a different job", start: "experience" as const },
   ];
 }

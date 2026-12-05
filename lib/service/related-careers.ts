@@ -48,10 +48,11 @@ export async function* relatedCareersJourney(
     safeSummary: () => experienceSafeSummary(start, related),
     signal,
     purpose: "experience",
+    maxTokens: 800, // 5 careers plus sources: 600 cut the sources off in live testing
   });
   if (!ok) return;
 
   yield { type: "sources", sources: experienceSources(start, related) };
-  yield { type: "next_steps", options: experienceNextSteps(related) };
+  yield { type: "next_steps", options: experienceNextSteps(related, req.similar ? null : start.onet_soc_code) };
   yield { type: "done" };
 }

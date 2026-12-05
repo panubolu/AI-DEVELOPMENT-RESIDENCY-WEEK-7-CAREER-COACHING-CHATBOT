@@ -29,4 +29,4 @@ People name jobs in everyday words ("nurse", "data analyst", "bank teller"). The
 - "customer service representative" now offers the right career, which the A4 test had found only in second place.
 - Thresholds are covered by unit tests (`lib/service/resolve.test.ts`) using the real scores; if the search ranking changes (a new migration), those tests show whether the rule still holds.
 - UC-3's rule "never claim the user has a skill" is enforced in code by the grounding guard (ADR-0009), not only in the prompt: a model slip was seen once in about 23 answers.
-- "Find careers that fit me" (UC-1) and "Build my plan" (UC-4) come in the second B3 pull request. Until then, interest statements get the matching careers as choices.
+- "Find careers that fit me" (UC-1) and "Build my plan" (UC-4) came in the second B3 pull request ([ADR-0011](0011-fit-and-plan.md)). Interest statements still get the matching careers as choices first, with "Careers that match my interests" one tap away.

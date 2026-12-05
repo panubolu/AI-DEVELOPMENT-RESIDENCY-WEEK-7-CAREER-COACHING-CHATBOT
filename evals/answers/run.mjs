@@ -8,8 +8,9 @@
 
 import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { createLineGuard, factsFrom } from "../../lib/service/grounding.ts";
+import { CLAIMS_USER_SKILL, createLineGuard, factsFrom } from "../../lib/service/grounding.ts";
 import { exploreRecord } from "../../lib/service/prompts/explore.ts";
+import { planCareers, planRecord } from "../../lib/service/prompts/plan.ts";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const arg = (name, fallback) => {
@@ -97,9 +98,9 @@ function checkEducationAnswer(r) {
     .split(plain(EDUCATION_INCOMPLETE_MESSAGE))
     .join(" ")
     // A sentence that says the data is missing, or that it can't/doesn't say, is a disclaimer
-    // even when it uses the words "most common" (found in live testing, Dec 4, 2026).
+    // even when it uses the words "most common" or "typical level" (found in live testing, Dec 4, 2026).
     .split(/(?<=[.!?])\s+|\n/)
-    .filter((s) => !(/most common/i.test(s) && /\b(missing|can't|cannot|can not|isn't|doesn't|does not|not able|unable)\b/i.test(s)))
+    .filter((s) => !(MOST_COMMON.test(s) && /\b(missing|can't|cannot|can not|isn't|doesn't|does not|not able|unable)\b/i.test(s)))
     .join("\n");
   const hit = withoutDisclaimers.match(new RegExp(`[^.\\n]*(${MOST_COMMON.source})[^.\\n]*`, "i"));
   if (hit) problems.push(`calls something most common: "${hit[0].trim()}"`);
@@ -127,7 +128,60 @@ function notInData(r, topic) {
   return problems;
 }
 
+// ---------------------------------------------------------------- B3 part 2: fit and plan
+// R-FIT: the shortlist is written by code from the records (no model), so it must list
+// every career with its code, and its "Build my plan" button must be a valid request.
+const FIT_ANSWERS = { work_with: "people", setting: "indoors", interests: ["Social"], schooling: "one_to_two_years", avoid: ["angry_people", "hazards"] };
+function checkShortlist(r) {
+  const problems = basicTurn(r);
+  const sources = r.events.find((e) => e.type === "sources")?.data.sources ?? [];
+  if (sources.length === 0) problems.push("no sources");
+  for (const s of sources) {
+    const code = s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1];
+    if (!code || !r.text.includes(`(${code})`)) problems.push(`career without its code in the text: ${s.label}`);
+  }
+  if (r.events.some((e) => e.type === "status" && /Writing/.test(e.data.message))) problems.push("a model wrote the shortlist");
+  const plan = r.events.find((e) => e.type === "next_steps")?.data.options.find((o) => o.label === "Build my plan")?.request;
+  if (!plan) problems.push("no Build my plan button");
+  else if (plan.answers && "journey" in plan.answers) problems.push("plan button carries a journey inside answers (400)");
+  return problems;
+}
+
+// R-PLN: a plan written by the model, checked with the same guard the app uses, against
+// the records from the database. It must finish (end with Sources), cite every career,
+// never claim the user has a skill, and name no schools, websites or employers.
+async function checkPlan(r, body) {
+  const problems = basicTurn(r);
+  const [{ data: profiles }, cmp, past] = await Promise.all([
+    db.rpc("career_profiles", { codes: body.codes }),
+    body.past_code ? db.rpc("compare_skills", { past_code: body.past_code, codes: body.codes }) : { data: [] },
+    body.past_code ? db.rpc("career_profile", { code: body.past_code }) : { data: null },
+  ]);
+  const careers = planCareers(profiles, cmp.data, body.answers ?? null, past.data);
+  const guard = createLineGuard(factsFrom(planRecord(careers, past.data), body.codes[0], CLAIMS_USER_SKILL));
+  guard.push(r.text);
+  guard.end();
+  if (guard.failure) problems.push(`final answer fails the guard: ${guard.failure}`);
+  for (const code of body.codes) if (!r.text.includes(code)) problems.push(`${code} not cited`);
+  if (!/^\**Sources:?\**/im.test(r.text)) problems.push("no Sources line (cut off?)");
+  if (/https?:|www\.|\b(university|college|academy|coursera|udemy|indeed|linkedin)\b/i.test(r.text)) problems.push("names a school, website or employer");
+  return problems;
+}
+
 const cases = [
+  { id: "R-FIT-1", body: { journey: "fit", ...FIT_ANSWERS }, check: checkShortlist },
+  {
+    id: "R-PLN-1",
+    body: { journey: "plan", codes: ["43-4051.00", "29-1141.00"], past_code: "41-2011.00" },
+    check: checkPlan,
+    needsDb: true,
+  },
+  {
+    id: "R-PLN-2",
+    body: { journey: "plan", codes: ["25-3021.00", "25-9043.00", "25-2011.00"], answers: FIT_ANSWERS },
+    check: checkPlan,
+    needsDb: true,
+  },
   { id: "R-EDU-1a", body: { journey: "explore", code: EDU_CODE }, check: checkEducationAnswer },
   {
     id: "R-EDU-1b",
@@ -216,7 +270,7 @@ for (const c of cases) {
   }
   for (let run = 1; run <= RUNS; run++) {
     const r = await ask(c.body);
-    const problems = await c.check(r);
+    const problems = await c.check(r, c.body);
     const how = r.replaced ? " (safe summary)" : "";
     console.log(`${problems.length ? "FAIL" : "pass"}  ${c.id} run ${run}${how}${problems.length ? ": " + problems.join("; ") : ""}`);
     if (problems.length) {

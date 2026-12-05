@@ -7,7 +7,7 @@
 //   choices     the app needs one answer before it can go on (e.g. "Which one did you mean?")
 //   notice      a fixed message from the app about a gap in the data (exact wording, never from the model)
 //   sources     the records the answer was built from (O*NET, BLS)
-//   next_steps  2-4 tappable follow-ups (UC rule 1: the app leads)
+//   next_steps  2-5 tappable follow-ups (UC rule 1: the app leads)
 //   done        the turn is complete
 //   error       a friendly message; never internal details
 

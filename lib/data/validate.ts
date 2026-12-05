@@ -49,6 +49,14 @@ export function cleanCode(value: unknown): string {
   return value;
 }
 
+/** 1 to `max` different career codes, in the order given (for "Build my plan"). */
+export function cleanCodes(value: unknown, max = 3): string[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > max) throw new InvalidInputError(`Choose 1 to ${max} careers.`);
+  const codes = [...new Set(value)].map(cleanCode);
+  if (codes.length !== value.length) throw new InvalidInputError("Each career can be chosen once.");
+  return codes;
+}
+
 export function cleanInterests(value: unknown): Interest[] {
   if (!Array.isArray(value) || value.length === 0) throw new InvalidInputError("Choose at least one interest.");
   const unique = [...new Set(value)];
@@ -69,9 +77,9 @@ export function cleanJobZones(value: unknown): number[] | null {
   return zones as number[];
 }
 
-export function cleanWorkContext(value: unknown): string[] | null {
+export function cleanWorkContext(value: unknown, max = 5): string[] | null {
   if (value === undefined || value === null) return null;
-  if (!Array.isArray(value) || value.length === 0 || value.length > 5) throw new InvalidInputError("Choose 1 to 5 work settings.");
+  if (!Array.isArray(value) || value.length === 0 || value.length > max) throw new InvalidInputError(`Choose 1 to ${max} work settings.`);
   const ids = [...new Set(value)];
   for (const id of ids) {
     if (typeof id !== "string" || !WORK_CONTEXT_ID.test(id)) throw new InvalidInputError("Unknown work setting.");

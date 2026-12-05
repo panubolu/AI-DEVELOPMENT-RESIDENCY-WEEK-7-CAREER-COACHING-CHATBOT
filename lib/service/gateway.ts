@@ -108,8 +108,11 @@ export async function completeJson(
   }
 }
 
-/** Streams the model's answer as pieces of text. Throws GatewayError on any failure. */
-export async function* streamAnswer(input: StreamInput): AsyncGenerator<string, void, undefined> {
+/**
+ * Streams the model's answer as pieces of text, then returns the finish reason
+ * ("stop", or "length" when max_tokens cut the answer off). Throws GatewayError on any failure.
+ */
+export async function* streamAnswer(input: StreamInput): AsyncGenerator<string, string, undefined> {
   const { res, timeout, model, started } = await post(input, TIMEOUT_MS, { stream: true });
   if (!res.body) throw new GatewayError("http");
 
@@ -148,4 +151,5 @@ export async function* streamAnswer(input: StreamInput): AsyncGenerator<string, 
   }
   if (chars === 0) throw new GatewayError("empty");
   if (finish === "error") throw new GatewayError("stream");
+  return finish;
 }
