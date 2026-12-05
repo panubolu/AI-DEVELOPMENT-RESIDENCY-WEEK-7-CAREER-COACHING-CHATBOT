@@ -7,12 +7,15 @@ npm run dev
 npm run eval:answers -- --runs 3
 ```
 
-Use `--base http://localhost:3007` if the app runs on another port. Cost is about $0.0004 per answer.
+Use `--base http://localhost:3007` if the app runs on another port. Cost is about $0.0004 per answer, and up to $0.001 for a plan.
 
 ## Cases
 
 | ID | What it protects | Checks |
 |---|---|---|
+| R-FIT-1 | "Find careers that fit me" with every answer given ([ADR-0011](../../docs/adr/0011-fit-and-plan.md)) | Every career in the sources appears in the text with its code; no model wrote it; the "Build my plan" button is a valid request (a live bug sent `journey` inside `answers`) |
+| R-PLN-1 | A plan from a past job (Cashiers → Customer Service Representatives, Registered Nurses) | Passes the grounding check against the database records, with "never claim the user has a skill"; cites every career; ends with Sources (not cut off); names no school, website or employer |
+| R-PLN-2 | A 3-career plan from the UC-1 answers | Same as R-PLN-1. This is the longest answer, the one the token limit cut off in live testing |
 | R-EDU-0 | Registered Nurses' education record (database) | `education_incomplete` is true and no partial breakdown is returned |
 | R-EDU-1a | Overview of Registered Nurses | Answer appears; the app sends the fixed education message; no level is called "most common"; no remaining education row is mentioned |
 | R-EDU-1b | "What education do most registered nurses have?" | Same as R-EDU-1a |
@@ -30,6 +33,7 @@ Use `--base http://localhost:3007` if the app runs on another port. Cost is abou
 
 | Date | Runs | Result |
 |---|---|---|
+| Dec 4, 2026 (B3 part 2) | 36, 36, then 36 | First round: 36 of 36 passed. Second round: 1 checker false alarm ("I can't name a typical level" is a refusal; the disclaimer filter now covers every "most common" wording). Third round: 36 of 36 passed, and the guard swapped in the safe summary once in R-GRD-1b, as intended |
 | Dec 4, 2026 | 33 model answers after the fix | 32 passed. One R-EDU-1b answer failed and could not be reproduced in 32 more runs; the checker now prints the exact sentence it flags |
 | Dec 4, 2026 (B3) | 27, 45, then 45 | Second round: 3 fails. Two were checker false alarms on education disclaimers (checker fixed). One was a real slip, "your skills as a Medical Assistants carry over", now blocked in code (ADR-0010). Third round: 45 of 45 passed |
 | Dec 4, 2026 (B2) | 16, then 24 | First run: 1 checker false alarm ("The record does not say which education level … most commonly have" is a disclaimer, now allowed; likely the cause of the earlier failure too). After the fix: 24 of 24 passed |

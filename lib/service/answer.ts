@@ -14,12 +14,25 @@ export async function* guardedAnswer(input: {
   safeSummary: () => string;
   signal: AbortSignal;
   purpose: string;
+  /** Longer answers only (a plan for 3 careers); the default is 600. */
+  maxTokens?: number;
 }): AsyncGenerator<ChatEvent, boolean> {
   const guard = createLineGuard(input.facts);
+  const { system, user, signal, purpose, maxTokens } = input;
+  let finish = "none";
   try {
-    for await (const delta of streamAnswer({ system: input.system, user: input.user, signal: input.signal, purpose: input.purpose })) {
-      for (const line of guard.push(delta)) yield { type: "text", delta: line };
-      if (guard.failure) break; // stops the model call too, so no more cost
+    const stream = streamAnswer({ system, user, signal, purpose, maxTokens });
+    for (;;) {
+      const step = await stream.next();
+      if (step.done) {
+        finish = step.value;
+        break;
+      }
+      for (const line of guard.push(step.value)) yield { type: "text", delta: line };
+      if (guard.failure) {
+        await stream.return("guard"); // stops the model call too, so no more cost
+        break;
+      }
     }
     for (const line of guard.end()) yield { type: "text", delta: line };
   } catch (err) {
@@ -35,9 +48,12 @@ export async function* guardedAnswer(input: {
     throw err;
   }
 
-  if (guard.failure) {
+  // An answer cut off by max_tokens is incomplete (no Sources line, maybe half a sentence),
+  // so it is replaced like one that fails the check. Found in live testing (B3 part 2).
+  const failure = guard.failure ?? (finish === "length" ? "cut_off" : null);
+  if (failure) {
     // The reason code only: never the answer text (it may echo what the user typed).
-    console.warn(`grounding ${input.purpose}: answer replaced by safe summary, reason=${guard.failure}`);
+    console.warn(`grounding ${input.purpose}: answer replaced by safe summary, reason=${failure}`);
     yield { type: "replace", text: input.safeSummary() };
   }
   return true;

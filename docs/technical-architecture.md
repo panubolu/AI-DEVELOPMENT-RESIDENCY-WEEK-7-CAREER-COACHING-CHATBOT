@@ -59,10 +59,10 @@ One Transaction Script per request type ([ADR-0007](adr/0007-service-layer-trans
 | Script | Use case | Retrieves |
 |---|---|---|
 | `exploreCareer` | UC-2 | occupation, top tasks, skills, knowledge, education and Job Zone, BLS pay and outlook, related careers |
-| `findCareersThatFit` | UC-1 | occupations ranked by RIASEC interests and work context, filtered by Job Zone |
-| `useMyExperience` | UC-3 | past occupation, related occupations ranked by shared skills and knowledge, plus gaps |
-| `buildPlan` | UC-4 | records for 1–3 chosen occupations |
-| `routeTypedQuestion` | UC-5 | none (model call with structured output), then hands off to one of the scripts above |
+| `fitCareers` | UC-1 | occupations ranked by RIASEC interests and work context, filtered by Job Zone and things to avoid; the shortlist is written by code ([ADR-0011](adr/0011-fit-and-plan.md)) |
+| `relatedCareersJourney` | UC-3 | past occupation, related occupations ranked by shared skills and knowledge, plus gaps |
+| `buildPlan` | UC-4 | records for 1–3 chosen occupations in one query, plus a skills comparison with the past job when known ([ADR-0011](adr/0011-fit-and-plan.md)) |
+| `routeMessage` | UC-5 | none (model call with structured output), then hands off to one of the scripts above |
 
 Rules that apply to every script:
 - **Refuse in code** when retrieval returns nothing (UC-6). No model call is made.
@@ -109,16 +109,18 @@ Coverage as loaded (Dec 4, 2026): pay for 995 of 1,016 careers (961 exact, 34 wi
 - Postgres full-text search indexes on occupation titles, alternate titles and tasks.
 - B-tree indexes on codes and Job Zone ([ADR-0003](adr/0003-retrieval-keyword-first.md)).
 
-**Retrieval functions (A3):** Preeti chose to keep search and ranking in the database. Four read-only SQL functions are called through the Supabase Data API from `lib/data/retrieval.ts`, a server-only Data Access Layer that validates every input first.
+**Retrieval functions (A3, B3):** Preeti chose to keep search and ranking in the database. Six read-only SQL functions are called through the Supabase Data API from `lib/data/retrieval.ts`, a server-only Data Access Layer that validates every input first.
 
 | Function | Used by | What it returns |
 |---|---|---|
 | `search_occupations(q)` | C1, UC-2, UC-3 | Best-matching occupations for everyday wording, and what matched (title, alternate title or task) |
-| `match_interests(interests, job_zones, prefer_context, min_median_annual)` | UC-1, S-1 | Occupations ranked by the chosen RIASEC interests (80%) and preferred work settings (20%), with optional Job Zone and pay filters |
+| `match_interests(interests, job_zones, prefer_context, avoid_context, min_median_annual)` | UC-1, S-1 | Occupations ranked by the chosen RIASEC interests (80%) and preferred work settings (20%), with optional Job Zone and pay filters. Leaves out careers where an avoided item happens weekly or more (rating 4–5 of 5). Returns each description and Job Zone name in the same query |
 | `related_by_skills(code)` | UC-3 | O*NET's related occupations for a past job, ranked by the share of their important skills and knowledge (importance ≥ 3 of 5) the past job already has, with shared skills and gaps (Preeti's choice) |
 | `career_profile(code)` | UC-2, UC-4 | One JSON record: description, Job Zone, 8 tasks, top skills, knowledge, interests, education, BLS pay and outlook with labels, and 5 related careers |
+| `career_profiles(codes)` | UC-4 | Up to 3 of those records in one query, in the order given |
+| `compare_skills(past_code, codes)` | UC-4 | For a plan from a past job: shared skills and gaps for any careers the user picked, by the same rules as `related_by_skills` |
 
-All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a fixed empty `search_path`, cut text to 200 characters and cap result counts.
+All six are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a fixed empty `search_path`, cut text to 200 characters and cap result counts.
 
 **Security:**
 - RLS on every table, with a SELECT-only policy.
@@ -144,9 +146,11 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 | UC-2 Explore a career | `{ "journey": "explore", "code" or "job", "question"? }` |
 | UC-3 Use my experience | `{ "journey": "experience", "code" or "job", "question"? }` |
 | UC-2 "Careers like this" | `{ "journey": "experience", "code", "similar": true }` |
+| UC-1 Find careers that fit me | `{ "journey": "fit", "work_with"?, "setting"?, "interests"?, "schooling"?, "avoid"? }`: fixed values only, null or missing for "not sure" ([ADR-0011](adr/0011-fit-and-plan.md)) |
+| UC-4 Build my plan | `{ "journey": "plan", "codes": [1–3 codes], "answers"?: { the UC-1 answers }, "past_code"? }`: no typed text |
 | UC-5 Typed question | `{ "journey": "message", "message" }` (routed by the model, [ADR-0010](adr/0010-job-matching-and-routing.md)) |
 
-  Unknown fields, journeys or codes get a `400` with a plain message.
+  Unknown fields, journeys, codes or answers get a `400` with a plain message.
 - **Response:** labelled Server-Sent Events (`text/event-stream`):
 
 | Event | Data | When |
@@ -157,14 +161,14 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 | `notice` | `{ message }` | After the answer, when the data has a known gap. Fixed wording sent by code, never by the model |
 | `sources` | `{ sources: [{ publisher, label, note?, url? }] }` | After the answer. Built in code from the records, not from the model |
 | `choices` | `{ question, options: [{ label, request? , start? }] }` | The app needs one answer first, e.g. "Which one did you mean?" A tap sends `request` back as-is; `start` opens a journey's first question in the browser |
-| `next_steps` | `{ options: [{ label, request?, start? }] }` | 2–4 tappable follow-ups at the end of a turn, built in code |
+| `next_steps` | `{ options: [{ label, request?, start? }] }` | 2–5 tappable follow-ups at the end of a turn, built in code, including "Build my plan" after UC-1, UC-2 and UC-3 |
 | `done` | `{}` | The answer is complete |
 | `error` | `{ message }` | A friendly message only; details go to the server log |
 
 - If the career is not in the data, the route answers "That career isn't in my data…" **without calling the model**.
 - **Education gaps (Preeti's decision, Dec 4, 2026):** O*NET hides ("Recommend Suppress") some education levels. For 94 careers a level is hidden, and for 56 it is the most common one (for example Bachelor's for Registered Nurses). For these careers the loader stores **no** education breakdown and sets `occupations.education_incomplete` (migration `20261204000500`). The career still appears; the app sends the `notice` "Some education data is missing, so we can’t reliably say which education level is most common for this career." and the model is told never to call any level the most common. Regression check: `npm run eval:answers` (case R-EDU-1).
-- The model call goes through `lib/service/gateway.ts` (built-in `fetch`, reasoning off, 600-token limit, `data_collection: "deny"`, 25-second timeout; routing: structured JSON, 10-second timeout). The server log records model, time, tokens and cost only, never user text.
-- **Code layout (ADR-0007):** `lib/service/chat.ts` picks the Transaction Script: `explore-career.ts`, `related-careers.ts` or `route-message.ts`. Shared steps: `find-career.ts` (typed job → career, or "which one?"), `answer.ts` (guarded streaming), `next-steps.ts`, `sources.ts`, `safe-summary.ts`. Prompts are in `lib/service/prompts/`.
+- The model call goes through `lib/service/gateway.ts` (built-in `fetch`, reasoning off, `data_collection: "deny"`, 25-second timeout; routing: structured JSON, 10-second timeout). Token limits: 600 for an answer about one career, 800 for related careers, 1,800 for a plan. An answer cut off by the limit is replaced by the safe summary, like one that fails the grounding check. The server log records model, time, tokens and cost only, never user text.
+- **Code layout (ADR-0007):** `lib/service/chat.ts` picks the Transaction Script: `explore-career.ts`, `related-careers.ts`, `fit-careers.ts`, `build-plan.ts` or `route-message.ts`. Shared steps: `find-career.ts` (typed job → career, or "which one?"), `answer.ts` (guarded streaming), `fit.ts` (UC-1 answers and the shortlist), `next-steps.ts`, `sources.ts`, `safe-summary.ts`. Prompts are in `lib/service/prompts/`.
 
 ## Step 8 · Network and hosting
 

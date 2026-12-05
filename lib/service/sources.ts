@@ -11,7 +11,7 @@ export function careerNotices(p: CareerProfile): ChatEvent[] {
   return p.education_incomplete ? [{ type: "notice", message: EDUCATION_INCOMPLETE_MESSAGE }] : [];
 }
 
-const onetSource = (title: string, code: string): Source => ({
+export const onetSource = (title: string, code: string): Source => ({
   publisher: "O*NET 31.0",
   label: `${title} (${code})`,
   url: `https://www.onetonline.org/link/summary/${code}`,

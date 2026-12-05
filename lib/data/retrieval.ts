@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "./supabase";
 import {
   cleanCode,
+  cleanCodes,
   cleanInterests,
   cleanJobZones,
   cleanLimit,
@@ -36,7 +37,9 @@ export type SearchHit = {
 export type InterestMatch = {
   onet_soc_code: string;
   title: string;
+  description: string;
   job_zone: number | null;
+  job_zone_name: string | null;
   interest_score: number;
   context_score: number | null;
   score: number;
@@ -111,11 +114,15 @@ export async function searchOccupations(query: unknown, maxResults?: unknown): P
   return (await call<SearchHit[]>("search_occupations", { q, max_results: n })) ?? [];
 }
 
-/** "Find careers that fit me" (UC-1): careers ranked by interests, optional settings, Job Zones and pay. */
+/**
+ * "Find careers that fit me" (UC-1): careers ranked by interests and optional settings,
+ * filtered by Job Zones, avoided work context (weekly or more, ADR-0011) and pay.
+ */
 export async function matchInterests(input: {
   interests: unknown;
   jobZones?: unknown;
   workContext?: unknown;
+  avoidContext?: unknown;
   minMedianAnnual?: unknown;
   maxResults?: unknown;
 }): Promise<InterestMatch[]> {
@@ -123,6 +130,7 @@ export async function matchInterests(input: {
     interests: cleanInterests(input.interests),
     job_zones: cleanJobZones(input.jobZones),
     prefer_context: cleanWorkContext(input.workContext),
+    avoid_context: cleanWorkContext(input.avoidContext, 10),
     min_median_annual: cleanMinPay(input.minMedianAnnual),
     max_results: cleanLimit(input.maxResults, 10, 25),
   };
@@ -133,6 +141,25 @@ export async function matchInterests(input: {
 export async function relatedBySkills(code: unknown, maxResults?: unknown): Promise<RelatedCareer[]> {
   const args = { code: cleanCode(code), max_results: cleanLimit(maxResults, 8, 20) };
   return (await call<RelatedCareer[]>("related_by_skills", args)) ?? [];
+}
+
+export type SkillComparison = {
+  onet_soc_code: string;
+  shared_count: number;
+  needed_count: number;
+  coverage: number;
+  shared_skills: string[];
+  gaps: string[];
+};
+
+/** "Build my plan" (UC-4): records for 1-3 careers in one query, in the order given; unknown codes are skipped. */
+export async function careerProfiles(codes: unknown): Promise<CareerProfile[]> {
+  return (await call<CareerProfile[] | null>("career_profiles", { codes: cleanCodes(codes) })) ?? [];
+}
+
+/** "Build my plan" with a past job: skills typical for the past job that each career also needs, and its gaps. */
+export async function compareSkills(pastCode: unknown, codes: unknown): Promise<SkillComparison[]> {
+  return (await call<SkillComparison[]>("compare_skills", { past_code: cleanCode(pastCode), codes: cleanCodes(codes) })) ?? [];
 }
 
 /** "Explore a career" (UC-2): everything an answer may cite. Null when the code is not in the data. */

@@ -2,6 +2,8 @@ import "server-only";
 import { searchOccupations } from "../data/retrieval";
 import type { ChatEvent, Option } from "./events";
 import { exploreCareer } from "./explore-career";
+import { NO_ANSWERS } from "./fit";
+import { fitCareers } from "./fit-careers";
 import { completeJson, GatewayError } from "./gateway";
 import { parseRoute, ROUTE_SCHEMA, ROUTE_SYSTEM, routeUserMessage } from "./prompts/route";
 import { relatedCareersJourney } from "./related-careers";
@@ -53,11 +55,18 @@ export async function* routeMessage(message: string, signal: AbortSignal): Async
     yield* relatedCareersJourney({ job: searchTerms, similar: false, question: message }, signal);
     return;
   }
-  if (journey === "find_careers_that_fit" && searchTerms) {
-    // Interest matching from guided answers comes in the second B3 PR (UC-1). Until then,
-    // offer the careers in the data that match the work described.
+  if (journey === "find_careers_that_fit") {
+    // The work they describe is the most specific clue (ADR-0010), so search for it first.
+    // The interest types the message shows (UC-1, ADR-0011) are one tap away, or used
+    // straight away when the search finds nothing. Live testing: interests alone turned
+    // "painting signs and fixing up old furniture" into Models and Dancers.
     yield { type: "status", message: "Finding careers that match what you described…" };
-    const hits = closeMatches(await searchOccupations(searchTerms, 5));
+    const hits = searchTerms ? closeMatches(await searchOccupations(searchTerms, 5)) : [];
+    const byInterests = { ...NO_ANSWERS, interests: route.interestTypes };
+    if (hits.length === 0 && route.interestTypes.length > 0) {
+      yield* fitCareers(byInterests);
+      return;
+    }
     if (hits.length > 0) {
       yield {
         type: "choices",
@@ -67,7 +76,9 @@ export async function* routeMessage(message: string, signal: AbortSignal): Async
           request: { journey: "explore", code: h.onet_soc_code, question: null },
         })),
       };
-      yield { type: "next_steps", options: [{ label: "Answer a few questions instead", start: "fit" }] };
+      const next: Option[] = [{ label: "Answer a few questions instead", start: "fit" }];
+      if (route.interestTypes.length > 0) next.unshift({ label: "Careers that match my interests", request: { journey: "fit", ...byInterests } });
+      yield { type: "next_steps", options: next };
       yield { type: "done" };
       return;
     }

@@ -92,15 +92,19 @@ test("sources and next steps are built from the records", () => {
   assert.deepEqual(experienceSources(teller, related).map((s) => s.label), [
     "Tellers (43-3071.00)", "New Accounts Clerks (43-4141.00)", "Cashiers (41-2011.00)",
   ]);
-  const steps = experienceNextSteps(related);
+  const steps = experienceNextSteps(related, "43-3071.00");
   assert.deepEqual(steps[0], { label: "Tell me more: New Accounts Clerks", request: { journey: "explore", code: "43-4141.00", question: null } });
+  assert.deepEqual(steps[2].request, { journey: "plan", codes: ["43-4141.00", "41-2011.00"], answers: null, past_code: "43-3071.00" });
   assert.equal(steps.at(-1)?.start, "experience");
+  // "Careers like this" isn't the user's job, so the plan doesn't treat it as one.
+  assert.deepEqual(experienceNextSteps(related, null)[2].request, { journey: "plan", codes: ["43-4141.00", "41-2011.00"], answers: null, past_code: null });
 
   const alt: SearchHit = { onet_soc_code: "39-9011.00", title: "Childcare Workers", job_zone: 2, score: 3, matched_on: "title", matched_text: "" };
   const explore = exploreNextSteps("25-2011.00", [alt]);
-  assert.equal(explore.length, 4);
+  assert.equal(explore.length, 5);
   assert.deepEqual(explore[2].request, { journey: "experience", code: "25-2011.00", similar: true, question: null });
-  assert.equal(explore[3].label, "Did you mean Childcare Workers?");
+  assert.deepEqual(explore[3], { label: "Build my plan", request: { journey: "plan", codes: ["25-2011.00"], answers: null, past_code: null } });
+  assert.equal(explore[4].label, "Did you mean Childcare Workers?");
 });
 
 test("which-one and not-found events", () => {
