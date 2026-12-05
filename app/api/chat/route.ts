@@ -1,13 +1,13 @@
 import { InvalidInputError } from "@/lib/data/validate";
 import { parseChatRequest } from "@/lib/service/chat-request";
 import { encodeEvent, type ChatEvent } from "@/lib/service/events";
-import { exploreCareer } from "@/lib/service/explore-career";
+import { runChat } from "@/lib/service/chat";
 
-// POST /api/chat: one chat turn, streamed as labelled Server-Sent Events (backlog B1).
-// Body: { "journey": "explore", "code": "29-1141.00", "question"?: "..." }
+// POST /api/chat: one chat turn, streamed as labelled Server-Sent Events (B1, B3).
+// Body: see lib/service/chat-request.ts and docs/technical-architecture.md.
 // Rate limiting and cost protection are added in B4.
 
-export const maxDuration = 30; // seconds; the model call itself times out at 25
+export const maxDuration = 40; // seconds; routing times out at 10 and the answer at 25
 
 const MAX_BODY_BYTES = 2_000;
 
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         }
       };
       try {
-        for await (const event of exploreCareer(input, abort.signal)) {
+        for await (const event of runChat(input, abort.signal)) {
           if (abort.signal.aborted) break;
           send(event);
         }

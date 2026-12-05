@@ -1,9 +1,11 @@
 import "server-only";
-import { careerProfile, RetrievalError } from "../data/retrieval";
+import { careerProfile } from "../data/retrieval";
+import { guardedAnswer } from "./answer";
+import type { CareerRef } from "./chat-request";
 import type { ChatEvent } from "./events";
-import { GatewayError, streamAnswer } from "./gateway";
-import type { ChatRequest } from "./chat-request";
-import { createLineGuard, factsFrom } from "./grounding";
+import { findCareer } from "./find-career";
+import { factsFrom } from "./grounding";
+import { exploreNextSteps } from "./next-steps";
 import { EXPLORE_SYSTEM, exploreRecord, exploreUserMessage } from "./prompts/explore";
 import { safeSummary } from "./safe-summary";
 import { careerNotices, careerSources } from "./sources";
@@ -15,20 +17,15 @@ import { careerNotices, careerSources } from "./sources";
 export const NOT_IN_DATA_MESSAGE =
   "That career isn't in my data. Try searching for it by another job title, and I'll show you careers that are.";
 
-export async function* exploreCareer(req: ChatRequest, signal: AbortSignal): AsyncGenerator<ChatEvent> {
+export async function* exploreCareer(
+  req: CareerRef & { question: string | null },
+  signal: AbortSignal
+): AsyncGenerator<ChatEvent> {
+  const found = yield* findCareer(req, "explore", (code) => ({ journey: "explore", code, question: req.question }));
+  if (!found) return;
+
   yield { type: "status", message: "Looking up this career in O*NET…" };
-
-  let profile;
-  try {
-    profile = await careerProfile(req.code);
-  } catch (err) {
-    if (err instanceof RetrievalError) {
-      yield { type: "error", message: "Career data isn't available right now. Please try again in a minute." };
-      return;
-    }
-    throw err;
-  }
-
+  const profile = await careerProfile(found.code);
   if (!profile) {
     // Refuse in code: no model call without a record.
     yield { type: "text", delta: NOT_IN_DATA_MESSAGE };
@@ -38,40 +35,18 @@ export async function* exploreCareer(req: ChatRequest, signal: AbortSignal): Asy
   }
 
   yield { type: "status", message: `Found ${profile.title}. Writing your answer…` };
-
-  // B2: each line is checked against the record the model was given before it is sent.
-  const guard = createLineGuard(factsFrom(exploreRecord(profile), profile.onet_soc_code));
-  try {
-    for await (const delta of streamAnswer({
-      system: EXPLORE_SYSTEM,
-      user: exploreUserMessage(profile, req.question),
-      signal,
-      purpose: "explore",
-    })) {
-      for (const line of guard.push(delta)) yield { type: "text", delta: line };
-      if (guard.failure) break; // stops the model call too, so no more cost
-    }
-    for (const line of guard.end()) yield { type: "text", delta: line };
-  } catch (err) {
-    if (signal.aborted) return; // the user left; nobody to tell
-    if (err instanceof GatewayError) {
-      const message =
-        err.reason === "timeout"
-          ? "The answer is taking too long. Please try again."
-          : "I couldn't write an answer just now. Please try again in a minute.";
-      yield { type: "error", message };
-      return;
-    }
-    throw err;
-  }
-
-  if (guard.failure) {
-    // The reason code only: never the answer text (it may echo what the user typed).
-    console.warn(`grounding explore: answer replaced by safe summary, reason=${guard.failure}`);
-    yield { type: "replace", text: safeSummary(profile) };
-  }
+  const ok = yield* guardedAnswer({
+    system: EXPLORE_SYSTEM,
+    user: exploreUserMessage(profile, req.question),
+    facts: factsFrom(exploreRecord(profile), profile.onet_soc_code),
+    safeSummary: () => safeSummary(profile),
+    signal,
+    purpose: "explore",
+  });
+  if (!ok) return;
 
   yield* careerNotices(profile);
   yield { type: "sources", sources: careerSources(profile) };
+  yield { type: "next_steps", options: exploreNextSteps(profile.onet_soc_code, found.alternatives) };
   yield { type: "done" };
 }

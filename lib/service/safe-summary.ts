@@ -2,7 +2,23 @@
 // Written by code straight from the career record, with no AI, so every fact is grounded
 // and cited. Pure, so it can be unit-tested with `node --test`.
 
-import type { CareerProfile } from "../data/retrieval.ts";
+import type { CareerProfile, RelatedCareer } from "../data/retrieval.ts";
+
+/** Safe summary for "Use my experience" / "Careers like this". */
+export function experienceSafeSummary(start: CareerProfile, related: RelatedCareer[]): string {
+  const c = `(${start.onet_soc_code})`;
+  const lines = [
+    `I couldn't fully check a longer answer against my data, so here are careers related to ${start.title} ${c}, straight from my records.`,
+    "",
+  ];
+  for (const r of related) {
+    const carry = r.shared_skills.length ? `skills that carry over: ${r.shared_skills.join(", ")}` : "no shared skills listed";
+    const gaps = r.gaps.length ? `; skills to build: ${r.gaps.slice(0, 3).join(", ")}` : "";
+    lines.push(`- **${r.title}** (${r.onet_soc_code}): ${carry}${gaps}.`);
+  }
+  lines.push("", "Sources:", `${start.title}, ${start.onet_soc_code}`, ...related.map((r) => `${r.title}, ${r.onet_soc_code}`));
+  return lines.join("\n");
+}
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
 const count = (n: number) => n.toLocaleString("en-US");

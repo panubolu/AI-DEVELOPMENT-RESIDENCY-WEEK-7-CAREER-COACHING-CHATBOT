@@ -1,13 +1,17 @@
 // The labelled events that /api/chat streams to the browser (Server-Sent Events).
-// Pure: no imports, so it can be unit-tested with `node --test`.
+// Pure: only a type import, so it can be unit-tested with `node --test`.
 //
-//   status   short progress line, sent within 1 second (NFR: progress < 1 s)
-//   text     a piece of the answer as the model writes it
-//   replace  the answer failed the grounding check: replace ALL answer text shown so far with this
-//   notice   a fixed message from the app about a gap in the data (exact wording, never from the model)
-//   sources  the records the answer was built from (O*NET, BLS)
-//   done     the answer is complete
-//   error    a friendly message; never internal details
+//   status      short progress line, sent within 1 second (NFR: progress < 1 s)
+//   text        a checked line of the answer (ADR-0009)
+//   replace     the answer failed the grounding check: replace ALL answer text shown so far with this
+//   choices     the app needs one answer before it can go on (e.g. "Which one did you mean?")
+//   notice      a fixed message from the app about a gap in the data (exact wording, never from the model)
+//   sources     the records the answer was built from (O*NET, BLS)
+//   next_steps  2-4 tappable follow-ups (UC rule 1: the app leads)
+//   done        the turn is complete
+//   error       a friendly message; never internal details
+
+import type { ChatRequest } from "./chat-request.ts";
 
 export type Source = {
   /** e.g. "O*NET 31.0" or "BLS OEWS, May 2025" */
@@ -19,12 +23,20 @@ export type Source = {
   url?: string;
 };
 
+/**
+ * A tappable option. `request` is sent back to /api/chat as-is when tapped.
+ * `start` opens a guided journey's first question in the browser instead.
+ */
+export type Option = { label: string; request?: ChatRequest; start?: "explore" | "experience" | "fit" };
+
 export type ChatEvent =
   | { type: "status"; message: string }
   | { type: "text"; delta: string }
   | { type: "replace"; text: string }
+  | { type: "choices"; question: string; options: Option[] }
   | { type: "notice"; message: string }
   | { type: "sources"; sources: Source[] }
+  | { type: "next_steps"; options: Option[] }
   | { type: "done" }
   | { type: "error"; message: string };
 
