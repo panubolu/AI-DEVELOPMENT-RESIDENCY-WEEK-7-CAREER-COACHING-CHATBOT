@@ -67,7 +67,21 @@ test("chat request: accepts explore with or without a question", () => {
   assert.deepEqual(parseChatRequest({ journey: "explore", code: "29-1141.00" }), {
     journey: "explore", code: "29-1141.00", question: null,
   });
-  assert.equal(parseChatRequest({ journey: "explore", code: "29-1141.00", question: "  What\ndo they do? " }).question, "What do they do?");
+  const r = parseChatRequest({ journey: "explore", code: "29-1141.00", question: "  What\ndo they do? " });
+  assert.equal(r.journey === "explore" && r.question, "What do they do?");
+});
+
+test("chat request: explore and experience by typed job; typed messages", () => {
+  assert.deepEqual(parseChatRequest({ journey: "explore", job: " bank  teller " }), { journey: "explore", job: "bank teller", question: null });
+  assert.deepEqual(parseChatRequest({ journey: "experience", job: "cashier" }), {
+    journey: "experience", job: "cashier", similar: false, question: null,
+  });
+  assert.deepEqual(parseChatRequest({ journey: "experience", code: "41-2011.00", similar: true }), {
+    journey: "experience", code: "41-2011.00", similar: true, question: null,
+  });
+  assert.deepEqual(parseChatRequest({ journey: "message", message: "What does a nurse do?" }), {
+    journey: "message", message: "What does a nurse do?",
+  });
 });
 
 test("chat request: rejects unknown fields, journeys, codes and long questions", () => {
@@ -78,6 +92,13 @@ test("chat request: rejects unknown fields, journeys, codes and long questions",
     { journey: "explore", code: "29-1141" },
     { journey: "explore", code: "29-1141.00", question: "x".repeat(501) },
     { journey: "explore", code: "29-1141.00", question: 42 },
+    { journey: "explore" }, // neither code nor job
+    { journey: "explore", code: "29-1141.00", job: "nurse" }, // both
+    { journey: "explore", job: "x".repeat(201) },
+    { journey: "experience", job: "cashier", similar: "yes" },
+    { journey: "message", message: "   " },
+    { journey: "message", message: "hi", code: "29-1141.00" },
+    { journey: "__proto__" },
   ];
   for (const body of bad) assert.throws(() => parseChatRequest(body), InvalidInputError);
 });

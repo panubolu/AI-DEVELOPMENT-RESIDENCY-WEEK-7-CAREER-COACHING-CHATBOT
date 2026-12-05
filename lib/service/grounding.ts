@@ -14,9 +14,14 @@ export type Facts = {
   numbers: number[];
   /** The career's own code: the answer must cite it at least once. */
   mainCode: string;
+  /** Wording a journey must never use, e.g. claiming the user has a skill (UC-3). */
+  forbidden?: RegExp;
 };
 
-export type Failure = "unknown_code" | "unknown_number" | "no_citation";
+export type Failure = "unknown_code" | "unknown_number" | "no_citation" | "forbidden_wording";
+
+/** UC-3: "The app never claims the user has a skill they didn't state." */
+export const CLAIMS_USER_SKILL = /\byour (skills|knowledge|abilities|strengths)\b|\byou (have|already have|possess|bring)\b/i;
 
 const ONET_CODE = /\b\d{2}-\d{4}\.\d{2}\b/g;
 const SOC_CODE = /\b\d{2}-\d{4}\b(?!\.\d)/g; // BLS-style code without the .00
@@ -29,7 +34,7 @@ function numbersIn(text: string): number[] {
 }
 
 /** Collect every code and number in the record, including numbers written inside text. */
-export function factsFrom(record: unknown, mainCode: string): Facts {
+export function factsFrom(record: unknown, mainCode: string, forbidden?: RegExp): Facts {
   const codes = new Set<string>();
   const numbers = new Set<number>(numbersIn(PROMPT_LABELS));
   const walk = (value: unknown) => {
@@ -43,7 +48,7 @@ export function factsFrom(record: unknown, mainCode: string): Facts {
     else if (value && typeof value === "object") Object.values(value).forEach(walk);
   };
   walk(record);
-  return { codes, numbers: [...numbers], mainCode };
+  return { codes, numbers: [...numbers], mainCode, forbidden };
 }
 
 const sameNumber = (a: number, b: number) => Math.abs(a - b) < 1e-9;
@@ -51,6 +56,7 @@ const sameNumber = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 /** Problems in one complete line; an empty list means the line may be shown. */
 export function checkLine(line: string, facts: Facts): Failure[] {
   const problems = new Set<Failure>();
+  if (facts.forbidden?.test(line)) problems.add("forbidden_wording");
   for (const code of line.match(ONET_CODE) ?? []) {
     if (!facts.codes.has(code)) problems.add("unknown_code");
   }

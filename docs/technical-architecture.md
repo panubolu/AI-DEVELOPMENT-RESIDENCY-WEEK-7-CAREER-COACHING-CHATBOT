@@ -135,10 +135,17 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 - **No secrets and no direct database or AI access in the browser.** The UI calls only our own `/api/chat` route.
 - The chat history is kept in browser memory for the open tab only ([D-5](requirements/04-decisions-and-assumptions.md)).
 
-### The `/api/chat` contract (backlog B1)
+### The `/api/chat` contract (backlog B1, B3)
 
-- **Request:** `POST` with JSON, at most 2,000 bytes, only from this site (Origin check). B1 supports one journey:
-  `{ "journey": "explore", "code": "29-1141.00", "question": "optional, up to 500 characters" }`.
+- **Request:** `POST` with JSON, at most 2,000 bytes, only from this site (Origin check). A career is named by its `code` (after a tap) **or** by the `job` the user typed (up to 200 characters), never both. `question` is optional, up to 500 characters.
+
+| Journey | Body |
+|---|---|
+| UC-2 Explore a career | `{ "journey": "explore", "code" or "job", "question"? }` |
+| UC-3 Use my experience | `{ "journey": "experience", "code" or "job", "question"? }` |
+| UC-2 "Careers like this" | `{ "journey": "experience", "code", "similar": true }` |
+| UC-5 Typed question | `{ "journey": "message", "message" }` (routed by the model, [ADR-0010](adr/0010-job-matching-and-routing.md)) |
+
   Unknown fields, journeys or codes get a `400` with a plain message.
 - **Response:** labelled Server-Sent Events (`text/event-stream`):
 
@@ -149,12 +156,15 @@ All four are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a
 | `replace` | `{ text }` | A line failed the check: replace all answer text shown so far with this safe summary, written by code from the record |
 | `notice` | `{ message }` | After the answer, when the data has a known gap. Fixed wording sent by code, never by the model |
 | `sources` | `{ sources: [{ publisher, label, note?, url? }] }` | After the answer. Built in code from the records, not from the model |
+| `choices` | `{ question, options: [{ label, request? , start? }] }` | The app needs one answer first, e.g. "Which one did you mean?" A tap sends `request` back as-is; `start` opens a journey's first question in the browser |
+| `next_steps` | `{ options: [{ label, request?, start? }] }` | 2–4 tappable follow-ups at the end of a turn, built in code |
 | `done` | `{}` | The answer is complete |
 | `error` | `{ message }` | A friendly message only; details go to the server log |
 
 - If the career is not in the data, the route answers "That career isn't in my data…" **without calling the model**.
 - **Education gaps (Preeti's decision, Dec 4, 2026):** O*NET hides ("Recommend Suppress") some education levels. For 94 careers a level is hidden, and for 56 it is the most common one (for example Bachelor's for Registered Nurses). For these careers the loader stores **no** education breakdown and sets `occupations.education_incomplete` (migration `20261204000500`). The career still appears; the app sends the `notice` "Some education data is missing, so we can’t reliably say which education level is most common for this career." and the model is told never to call any level the most common. Regression check: `npm run eval:answers` (case R-EDU-1).
-- The model call goes through `lib/service/gateway.ts` (built-in `fetch`, reasoning off, 600-token limit, `data_collection: "deny"`, 25-second timeout). The server log records model, time, tokens and cost only, never user text.
+- The model call goes through `lib/service/gateway.ts` (built-in `fetch`, reasoning off, 600-token limit, `data_collection: "deny"`, 25-second timeout; routing: structured JSON, 10-second timeout). The server log records model, time, tokens and cost only, never user text.
+- **Code layout (ADR-0007):** `lib/service/chat.ts` picks the Transaction Script: `explore-career.ts`, `related-careers.ts` or `route-message.ts`. Shared steps: `find-career.ts` (typed job → career, or "which one?"), `answer.ts` (guarded streaming), `next-steps.ts`, `sources.ts`, `safe-summary.ts`. Prompts are in `lib/service/prompts/`.
 
 ## Step 8 · Network and hosting
 

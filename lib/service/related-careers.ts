@@ -1,0 +1,57 @@
+import "server-only";
+import { careerProfile, relatedBySkills } from "../data/retrieval";
+import { guardedAnswer } from "./answer";
+import type { CareerRef } from "./chat-request";
+import type { ChatEvent } from "./events";
+import { findCareer } from "./find-career";
+import { CLAIMS_USER_SKILL, factsFrom } from "./grounding";
+import { experienceNextSteps } from "./next-steps";
+import { EXPERIENCE_SYSTEM, experienceRecord, experienceUserMessage } from "./prompts/experience";
+import { experienceSafeSummary } from "./safe-summary";
+import { experienceSources } from "./sources";
+
+// Transaction Script for "Use my experience" (UC-3) and "Careers like this" (ADR-0007).
+// O*NET related occupations, ranked by shared skills and knowledge (A3), with gaps.
+
+const RELATED_COUNT = 5; // UC-3: show 3-5 careers
+
+export async function* relatedCareersJourney(
+  req: CareerRef & { similar: boolean; question: string | null },
+  signal: AbortSignal
+): AsyncGenerator<ChatEvent> {
+  const found = yield* findCareer(req, "experience", (code) => ({
+    journey: "experience",
+    code,
+    similar: req.similar,
+    question: req.question,
+  }));
+  if (!found) return;
+
+  yield { type: "status", message: "Finding careers that use the same skills…" };
+  // Two independent lookups, run in parallel.
+  const [start, related] = await Promise.all([careerProfile(found.code), relatedBySkills(found.code, RELATED_COUNT)]);
+  if (!start || related.length === 0) {
+    // Refuse in code: no model call without records.
+    yield { type: "text", delta: "I don't have related careers for that job in my data. Try another job title." };
+    yield { type: "next_steps", options: [{ label: "Try a different job", start: "experience" }] };
+    yield { type: "done" };
+    return;
+  }
+
+  const framing = req.similar ? "similar" : "past_job";
+  yield { type: "status", message: `Found ${related.length} careers related to ${start.title}. Writing your answer…` };
+  const ok = yield* guardedAnswer({
+    system: EXPERIENCE_SYSTEM,
+    user: experienceUserMessage(start, related, framing, req.question),
+    // UC-3 acceptance criterion, enforced in code: never claim the user has a skill.
+    facts: factsFrom(experienceRecord(start, related, framing), start.onet_soc_code, CLAIMS_USER_SKILL),
+    safeSummary: () => experienceSafeSummary(start, related),
+    signal,
+    purpose: "experience",
+  });
+  if (!ok) return;
+
+  yield { type: "sources", sources: experienceSources(start, related) };
+  yield { type: "next_steps", options: experienceNextSteps(related) };
+  yield { type: "done" };
+}

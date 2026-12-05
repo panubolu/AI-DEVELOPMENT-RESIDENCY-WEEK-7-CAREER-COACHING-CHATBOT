@@ -2,7 +2,7 @@
 // always exactly what the answer was given (not what the model says it used).
 // Pure: only a type import, so it can be unit-tested with `node --test`.
 
-import type { CareerProfile } from "../data/retrieval.ts";
+import type { CareerProfile, RelatedCareer } from "../data/retrieval.ts";
 import type { ChatEvent, Source } from "./events.ts";
 import { EDUCATION_INCOMPLETE_MESSAGE } from "./prompts/explore.ts";
 
@@ -11,14 +11,19 @@ export function careerNotices(p: CareerProfile): ChatEvent[] {
   return p.education_incomplete ? [{ type: "notice", message: EDUCATION_INCOMPLETE_MESSAGE }] : [];
 }
 
+const onetSource = (title: string, code: string): Source => ({
+  publisher: "O*NET 31.0",
+  label: `${title} (${code})`,
+  url: `https://www.onetonline.org/link/summary/${code}`,
+});
+
+/** "Use my experience": the starting career and every related career in the record. */
+export function experienceSources(start: CareerProfile, related: RelatedCareer[]): Source[] {
+  return [onetSource(start.title, start.onet_soc_code), ...related.map((r) => onetSource(r.title, r.onet_soc_code))];
+}
+
 export function careerSources(p: CareerProfile): Source[] {
-  const sources: Source[] = [
-    {
-      publisher: "O*NET 31.0",
-      label: `${p.title} (${p.onet_soc_code})`,
-      url: `https://www.onetonline.org/link/summary/${p.onet_soc_code}`,
-    },
-  ];
+  const sources: Source[] = [onetSource(p.title, p.onet_soc_code)];
   if (p.pay) {
     sources.push({
       publisher: `BLS OEWS, May ${p.pay.data_year}`,
