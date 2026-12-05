@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       } catch (err) {
         // Log the error type only; the user gets a friendly message with no details.
         console.error("chat: unexpected error", err instanceof Error ? err.name : typeof err);
-        if (!abort.signal.aborted) send({ type: "error", message: "Something went wrong. Please try again." });
+        if (!abort.signal.aborted) send({ type: "error", message: "Something went wrong. Please try again.", retry: true });
       } finally {
         try {
           controller.close();

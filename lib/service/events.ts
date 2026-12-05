@@ -9,7 +9,7 @@
 //   sources     the records the answer was built from (O*NET, BLS)
 //   next_steps  2-5 tappable follow-ups (UC rule 1: the app leads)
 //   done        the turn is complete
-//   error       a friendly message; never internal details
+//   error       a friendly message; never internal details. Ends the turn. retry: true = offer "Try again"
 
 import type { ChatRequest } from "./chat-request.ts";
 
@@ -38,7 +38,8 @@ export type ChatEvent =
   | { type: "sources"; sources: Source[] }
   | { type: "next_steps"; options: Option[] }
   | { type: "done" }
-  | { type: "error"; message: string };
+  /** retry: true means the browser should offer "Try again", resending the same request (NFR-R1). */
+  | { type: "error"; message: string; retry?: boolean };
 
 /** One SSE frame. JSON.stringify escapes line breaks, so `data:` is always a single line. */
 export function encodeEvent(event: ChatEvent): string {

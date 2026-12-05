@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chatErrorMessage, RATE_LIMIT_MESSAGE } from "./chat-errors.ts";
+import { canRetry, chatErrorMessage, CONNECTION_LOST_MESSAGE, RATE_LIMIT_MESSAGE } from "./chat-errors.ts";
+
+test("try again is offered only when resending can help (NFR-R1)", () => {
+  assert.equal(canRetry(429), true);
+  assert.equal(canRetry(503), true);
+  assert.equal(canRetry(400), false); // the same request would fail the same way
+  assert.equal(canRetry(413), false);
+  assert.match(CONNECTION_LOST_MESSAGE, /try again/i);
+});
 
 test("rate limit (Vercel Firewall 429): friendly message, whatever the body (NFR-S6)", () => {
   assert.equal(chatErrorMessage(429), RATE_LIMIT_MESSAGE);

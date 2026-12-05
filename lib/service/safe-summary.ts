@@ -1,15 +1,27 @@
-// The answer used when a model answer fails the grounding check (B2, Preeti's choice).
+// The answer used when a model answer fails the grounding check (B2, Preeti's choice),
+// or when the model fails or times out but the records are already here (B5, Preeti's choice).
 // Written by code straight from the career record, with no AI, so every fact is grounded
 // and cited. Pure, so it can be unit-tested with `node --test`.
 
 import type { CareerProfile, RelatedCareer } from "../data/retrieval.ts";
 import type { PlanCareer } from "./prompts/plan.ts";
 
+/**
+ * Why the summary is shown. "unchecked": the model's answer failed the grounding check or
+ * was cut off (B2). "unavailable": the model failed or timed out, so the user can try again (B5).
+ */
+export type FallbackReason = "unchecked" | "unavailable";
+
+const why = (reason: FallbackReason, what = "answer") =>
+  reason === "unavailable" ? `I couldn't write a full ${what} just now` : `I couldn't fully check a longer ${what} against my data`;
+const tryAgain = (reason: FallbackReason, what = "answer") =>
+  reason === "unavailable" ? ` You can try again for a full ${what}.` : "";
+
 /** Safe summary for "Use my experience" / "Careers like this". */
-export function experienceSafeSummary(start: CareerProfile, related: RelatedCareer[]): string {
+export function experienceSafeSummary(start: CareerProfile, related: RelatedCareer[], reason: FallbackReason = "unchecked"): string {
   const c = `(${start.onet_soc_code})`;
   const lines = [
-    `I couldn't fully check a longer answer against my data, so here are careers related to ${start.title} ${c}, straight from my records.`,
+    `${why(reason)}, so here are careers related to ${start.title} ${c}, straight from my records.${tryAgain(reason)}`,
     "",
   ];
   for (const r of related) {
@@ -22,8 +34,8 @@ export function experienceSafeSummary(start: CareerProfile, related: RelatedCare
 }
 
 /** Safe summary for "Build my plan": the same facts the model was given, laid out by code. */
-export function planSafeSummary(careers: PlanCareer[], past: CareerProfile | null): string {
-  const lines = ["I couldn't fully check a longer plan against my data, so here is your plan straight from my records.", ""];
+export function planSafeSummary(careers: PlanCareer[], past: CareerProfile | null, reason: FallbackReason = "unchecked"): string {
+  const lines = [`${why(reason, "plan")}, so here is your plan straight from my records.${tryAgain(reason, "plan")}`, ""];
   for (const { profile: p, comparison: cmp, whyItFits, nextStepIdeas } of careers) {
     const c = `(${p.onet_soc_code})`;
     lines.push(`**${p.title} ${c}**`, `- **Why it fits:** ${whyItFits.join(" ")} ${c}`);
@@ -44,10 +56,10 @@ export function planSafeSummary(careers: PlanCareer[], past: CareerProfile | nul
 const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
 const count = (n: number) => n.toLocaleString("en-US");
 
-export function safeSummary(p: CareerProfile): string {
+export function safeSummary(p: CareerProfile, reason: FallbackReason = "unchecked"): string {
   const c = `(${p.onet_soc_code})`;
   const lines = [
-    `I couldn't fully check a longer answer against my data, so here are the facts about ${p.title} straight from my records ${c}.`,
+    `${why(reason)}, so here are the facts about ${p.title} straight from my records ${c}.${tryAgain(reason)}`,
     "",
     `- **What it is:** ${p.description} ${c}`,
   ];

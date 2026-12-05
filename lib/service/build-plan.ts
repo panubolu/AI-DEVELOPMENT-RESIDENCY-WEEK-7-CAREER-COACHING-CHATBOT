@@ -5,6 +5,7 @@ import type { ChatEvent, Option } from "./events";
 import type { FitAnswers } from "./fit";
 import { CLAIMS_USER_SKILL, factsFrom } from "./grounding";
 import { PLAN_SYSTEM, planCareers, planRecord, planUserMessage } from "./prompts/plan";
+import { withTryAgain } from "./next-steps";
 import { planSafeSummary } from "./safe-summary";
 import { careerSources } from "./sources";
 
@@ -36,23 +37,24 @@ export async function* buildPlan(
 
   const careers = planCareers(profiles, comparisons, req.answers, past);
   yield { type: "status", message: `Writing your plan for ${profiles.length === 1 ? "1 career" : `${profiles.length} careers`}…` };
-  const ok = yield* guardedAnswer({
+  const outcome = yield* guardedAnswer({
     system: PLAN_SYSTEM,
     user: planUserMessage(careers, past),
     // Never claim the user has a skill (UC-3, UC-4).
     facts: factsFrom(planRecord(careers, past), profiles[0].onet_soc_code, CLAIMS_USER_SKILL),
-    safeSummary: () => planSafeSummary(careers, past),
+    safeSummary: (reason) => planSafeSummary(careers, past, reason),
     signal,
     purpose: "plan",
     maxTokens: PLAN_MAX_TOKENS,
   });
-  if (!ok) return;
+  if (outcome === "stopped") return;
 
   yield { type: "sources", sources: profiles.flatMap(careerSources) };
   const next: Option[] = [
     ...profiles.map((p) => ({ label: `Tell me more: ${p.title}`, request: { journey: "explore" as const, code: p.onet_soc_code, question: null } })),
     { label: "Find more careers", start: "fit" },
   ];
-  yield { type: "next_steps", options: next };
+  const retry = { journey: "plan" as const, codes: req.codes, answers: req.answers, past_code: req.past_code };
+  yield { type: "next_steps", options: withTryAgain(retry, next, outcome === "unavailable") };
   yield { type: "done" };
 }
