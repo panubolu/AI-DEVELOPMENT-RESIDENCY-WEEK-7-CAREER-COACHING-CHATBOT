@@ -1,69 +1,49 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import { Chat } from "./components/Chat";
+
+// The one page of the app (F1-F3). The header and the attribution footer are rendered on the
+// server as plain HTML; only the chat itself runs in the browser.
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
+      <Box component="header" className="no-print" sx={{ bgcolor: "primary.main", color: "primary.contrastText" }}>
+        <Container maxWidth="md" sx={{ py: 1.5 }}>
+          <Typography component="p" sx={{ fontWeight: 700, fontSize: "1.125rem" }}>
+            Career Coach
+          </Typography>
+        </Container>
+      </Box>
+
+      <Chat />
+
+      <Box component="footer" className="no-print" sx={{ borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>
+        <Container maxWidth="md" sx={{ py: 3 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            This site includes information from the{" "}
+            <Link href="https://www.onetcenter.org/database.html" target="_blank" rel="noopener noreferrer">
+              O*NET 31.0 Database<span className="visually-hidden"> (opens in a new tab)</span>
+            </Link>{" "}
+            by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the{" "}
+            <Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+              CC BY 4.0 license<span className="visually-hidden"> (opens in a new tab)</span>
+            </Link>
+            . O*NET® is a trademark of USDOL/ETA. Career Coach has modified some of this information; USDOL/ETA has not
+            approved, endorsed or tested these modifications.
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            Pay figures: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (May 2025). Job outlook:
+            BLS Employment Projections (2025–35).
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Answers are written with AI from these records only, and checked against them. Your chat is not saved: it is
+            gone when you close this tab.
+          </Typography>
+        </Container>
+      </Box>
+    </Box>
   );
 }
