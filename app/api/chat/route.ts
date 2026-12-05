@@ -5,7 +5,9 @@ import { runChat } from "@/lib/service/chat";
 
 // POST /api/chat: one chat turn, streamed as labelled Server-Sent Events (B1, B3).
 // Body: see lib/service/chat-request.ts and docs/technical-architecture.md.
-// Rate limiting and cost protection are added in B4.
+// Rate limiting (B4, ADR-0012) happens before this code runs: a Vercel Firewall rule on
+// /api/chat answers 429, and the chat screen shows lib/client/chat-errors.ts's message.
+// The OpenRouter key's credit limit caps spending even if that rule is missing.
 
 export const maxDuration = 40; // seconds; routing times out at 10 and the answer at 25
 

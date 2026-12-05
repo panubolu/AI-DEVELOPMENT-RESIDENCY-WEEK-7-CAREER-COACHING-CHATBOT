@@ -33,7 +33,7 @@ sequenceDiagram
     participant D as Supabase (O*NET + BLS tables)
 
     U->>S: message or journey choice (+ recent chat)
-    S->>S: validate input, rate limit
+    S->>S: validate input (rate limit already applied by the Vercel Firewall)
     alt typed question
         S->>M: route: which journey + details? (structured output)
         M-->>S: { journey, occupation phrase, ... }
@@ -184,7 +184,7 @@ All six are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a 
 - **Secrets:** server-only; `.env.local` is ignored by Git; no secret is ever logged.
 - **Input:** a maximum message length, and history cut to the last few turns.
 - **Prompt injection:** user text is placed in a clearly marked data section, the rules come first and are fixed, the model has no tools, and its output is checked against the retrieved records (OWASP LLM Prompt Injection and AI Agent Security cheat sheets).
-- **Rate limiting:** about 20 messages per visitor per hour ([NFR-S6](requirements/03-scope-backlog-nfrs.md#security-highest-priority)). How to enforce it is an **open decision** (see below).
+- **Rate limiting:** about 20 messages per visitor per hour ([NFR-S6](requirements/03-scope-backlog-nfrs.md#security-highest-priority)), enforced by one Vercel Firewall rule: 10 requests per IP per 10 minutes on `/api/chat`, answered with 429 before our code runs ([ADR-0012](adr/0012-rate-limit-vercel-firewall.md), setup in [docs/setup/vercel-rate-limit.md](setup/vercel-rate-limit.md)). The chat screen shows a friendly message for 429 (`lib/client/chat-errors.ts`). The OpenRouter credit limit stays the backstop.
 - **Headers:** CSP, HSTS, `X-Content-Type-Options` and `Referrer-Policy` set in Next.js config.
 - **Testing:**
   - unit tests for the scripts and the citation check
@@ -197,5 +197,5 @@ All six are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a 
 | ID | Decision | When |
 |---|---|---|
 | OD-1 | ~~Which AI model~~ **Decided:** Claude Haiku 5.5 with reasoning off, after benchmarks and a side-by-side test ([ADR-0008](adr/0008-ai-model-choice.md)) | Done, Dec 4, 2026 |
-| OD-2 | **How to enforce the rate limit.** Options: the Vercel Firewall rate-limit rule (check what the Hobby plan includes), a small Redis store such as Upstash, or a Postgres counter, which would need a narrow, separate write permission. | During B4; becomes an ADR |
+| OD-2 | ~~How to enforce the rate limit~~ **Decided:** one Vercel Firewall rate-limit rule (Hobby allows one): 10 requests per IP per 10 minutes on `/api/chat`, 429, with the friendly message in the chat screen ([ADR-0012](adr/0012-rate-limit-vercel-firewall.md)) | Done, Dec 4, 2026 |
 | OD-3 | ~~Exact BLS fields and year, and the SOC mapping~~ **Decided:** OEWS May 2025 national median, 10th–90th range and median hourly pay; Employment Projections 2025–35 % change and yearly openings; shared or wider-group figures are shown with the BLS title as a label (see the BLS link note in Step 6) | Done, Dec 4, 2026 |
