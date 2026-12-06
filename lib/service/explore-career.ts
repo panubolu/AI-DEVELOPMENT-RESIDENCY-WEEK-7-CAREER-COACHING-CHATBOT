@@ -54,7 +54,7 @@ export async function* exploreCareer(
   const retry = { journey: "explore" as const, code: profile.onet_soc_code, question: req.question };
   yield {
     type: "next_steps",
-    options: withTryAgain(retry, exploreNextSteps(profile.onet_soc_code, found.alternatives), outcome === "unavailable"),
+    options: withTryAgain(retry, exploreNextSteps(profile.onet_soc_code, found.alternatives, req.question === null), outcome === "unavailable"),
   };
   yield { type: "done" };
 }

@@ -5,18 +5,25 @@
 import type { CareerProfile, InterestMatch, RelatedCareer } from "../data/retrieval.ts";
 import type { CareerCard, ChatEvent, Section } from "./events.ts";
 import { jobZoneLabel, oneLine, whyItFits, type FitAnswers } from "./fit.ts";
-import { EDUCATION_INCOMPLETE_MESSAGE } from "./prompts/explore.ts";
 import { count, usd } from "./safe-summary.ts";
 
 const wider = (match: "exact" | "wider_group", blsTitle: string) =>
   match === "wider_group" ? ` These figures are for the wider BLS group "${blsTitle}".` : "";
 
-/** "$43,350 a year (BLS OEWS, May 2025)", or that pay isn't in the data. */
+/**
+ * "Median $43,350 a year (BLS OEWS, May 2025).", or the hourly median when BLS gives no yearly
+ * figure (for example Actors, whose work is irregular), or that pay isn't in the data.
+ */
 export function payText(p: CareerProfile): string {
-  if (p.pay?.median_annual == null) return "Pay isn't in my data for this career.";
-  return `Median ${usd(p.pay.median_annual)} a year (BLS OEWS, May ${p.pay.data_year}).${wider(p.pay.match, p.pay.bls_title)}`;
+  const pay = p.pay;
+  if (pay?.median_annual != null) {
+    return `Median ${usd(pay.median_annual)} a year (BLS OEWS, May ${pay.data_year}).${wider(pay.match, pay.bls_title)}`;
+  }
+  if (pay?.median_hourly != null) {
+    return `Median ${usd(pay.median_hourly)} an hour (BLS OEWS, May ${pay.data_year}). BLS gives no yearly figure for this career.${wider(pay.match, pay.bls_title)}`;
+  }
+  return "Pay isn't in my data for this career.";
 }
-
 function outlookText(p: CareerProfile): string {
   if (p.outlook?.pct_change == null) return "The job outlook isn't in my data for this career.";
   const openings = p.outlook.annual_openings != null ? `, with ${count(p.outlook.annual_openings)} openings a year` : "";
@@ -69,10 +76,9 @@ export function exploreSections(p: CareerProfile): Section[] {
     z?.education ?? null,
     z?.experience ?? null,
     z?.job_training ?? null,
-    // Preeti's decision (B1): a breakdown with a hidden level is never shown in part.
-    ...(p.education_incomplete
-      ? [EDUCATION_INCOMPLETE_MESSAGE]
-      : p.education.map((e) => `${e.level}: ${e.percent}% of current workers.`)),
+    // Preeti's decision (B1): a breakdown with a hidden level is never shown in part. Its fixed
+    // message is already in the notice box under the answer, so it isn't repeated here (ADR-0017).
+    ...(p.education_incomplete ? [] : p.education.map((e) => `${e.level}: ${e.percent}% of current workers.`)),
   ].filter((s): s is string => Boolean(s));
 
   return [

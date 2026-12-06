@@ -42,7 +42,7 @@ export function paySource(p: CareerProfile): Source | null {
 export function fitSources(matches: { title: string; onet_soc_code: string }[], profiles: CareerProfile[]): Source[] {
   const pay = matches
     .map((m) => profiles.find((p) => p.onet_soc_code === m.onet_soc_code))
-    .filter((p): p is CareerProfile => p?.pay?.median_annual != null)
+    .filter((p): p is CareerProfile => p?.pay?.median_annual != null || p?.pay?.median_hourly != null)
     .map((p) => paySource(p)!)
     // Two careers can share one wider BLS group: list that row once.
     .filter((s, i, all) => all.findIndex((x) => x.label === s.label) === i);

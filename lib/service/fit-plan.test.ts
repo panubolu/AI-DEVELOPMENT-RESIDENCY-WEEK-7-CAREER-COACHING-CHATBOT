@@ -219,6 +219,10 @@ test("pay on a card names the wider BLS group, or says pay isn't in the data", (
   const wider = { ...nurse, pay: { ...nurse.pay!, match: "wider_group" as const, bls_title: "Nursing workers" } };
   assert.equal(payText(wider), 'Median $93,600 a year (BLS OEWS, May 2025). These figures are for the wider BLS group "Nursing workers".');
   assert.equal(payText(cashier), "Pay isn't in my data for this career.");
+  // Actors: BLS gives only an hourly median.
+  const hourly = { ...nurse, pay: { ...nurse.pay!, median_annual: null, median_hourly: 23.53 } };
+  assert.equal(payText(hourly), "Median $23.53 an hour (BLS OEWS, May 2025). BLS gives no yearly figure for this career.");
+  assert.equal(payText({ ...nurse, pay: { ...nurse.pay!, median_annual: null, median_hourly: null } }), "Pay isn't in my data for this career.");
 });
 
 test("overview sections (C2): from the record, empty ones left out, education never shown in part", () => {
@@ -226,7 +230,9 @@ test("overview sections (C2): from the record, empty ones left out, education ne
   assert.deepEqual(sections.map((s) => s.title), ["What you'd do", "Skills", "Knowledge", "Education and training", "Pay and outlook", "Careers like this"]);
   const edu = sections.find((s) => s.title === "Education and training")!;
   assert.equal(edu.items[0], "Job Zone 3: Medium Preparation Needed.");
-  assert.equal(edu.items.at(-1), EDUCATION_INCOMPLETE_MESSAGE);
+  // The fixed message is in the notice box only, never a second time here, and no level is listed.
+  assert.ok(!edu.items.includes(EDUCATION_INCOMPLETE_MESSAGE));
+  assert.ok(!edu.items.some((i) => /% of current workers/.test(i)));
   assert.deepEqual(sections.find((s) => s.title === "Pay and outlook")!.items, [
     "Median $93,600 a year (BLS OEWS, May 2025).",
     "Employment is projected to change 5%, with 189,100 openings a year (BLS Employment Projections 2024-34).",

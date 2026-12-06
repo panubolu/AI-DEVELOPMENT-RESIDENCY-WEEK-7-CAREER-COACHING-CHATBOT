@@ -20,14 +20,20 @@ export const planFor = (codes: string[], pastCode: string | null = null): Option
   request: { journey: "plan", codes: codes.slice(0, 3), answers: null, past_code: pastCode },
 });
 
-/** UC-2: after an answer about one career. `alternatives` are close search matches ("Did you mean...?"). */
-export function exploreNextSteps(code: string, alternatives: SearchHit[] = []): Option[] {
-  const steps: Option[] = [
-    { label: "Skills I'd need", request: explore(code, "What skills and knowledge do I need for this career?") },
-    { label: "Pay and outlook", request: explore(code, "What are the pay and job outlook?") },
-    { label: "Careers like this", request: { journey: "experience", code, similar: true, question: null } },
-    planFor([code]),
-  ];
+/**
+ * UC-2: after an answer about one career. `alternatives` are close search matches ("Did you mean...?").
+ * After an overview, the sections already cover skills, pay and similar careers, so those buttons
+ * are left out (Preeti's choice, ADR-0017); after a specific question they stay.
+ */
+export function exploreNextSteps(code: string, alternatives: SearchHit[] = [], overview = false): Option[] {
+  const steps: Option[] = overview
+    ? [planFor([code])]
+    : [
+        { label: "Skills I'd need", request: explore(code, "What skills and knowledge do I need for this career?") },
+        { label: "Pay and outlook", request: explore(code, "What are the pay and job outlook?") },
+        { label: "Careers like this", request: { journey: "experience", code, similar: true, question: null } },
+        planFor([code]),
+      ];
   for (const alt of alternatives.slice(0, 1)) steps.push({ label: `Did you mean ${alt.title}?`, request: explore(alt.onet_soc_code) });
   return steps;
 }

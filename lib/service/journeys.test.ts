@@ -125,6 +125,8 @@ test("sources and next steps are built from the records", () => {
   assert.deepEqual(explore[2].request, { journey: "experience", code: "25-2011.00", similar: true, question: null });
   assert.deepEqual(explore[3], { label: "Build my plan", request: { journey: "plan", codes: ["25-2011.00"], answers: null, past_code: null } });
   assert.equal(explore[4].label, "Did you mean Childcare Workers?");
+  // After an overview, the sections cover skills, pay and similar careers (ADR-0017).
+  assert.deepEqual(exploreNextSteps("25-2011.00", [alt], true).map((s) => s.label), ["Build my plan", "Did you mean Childcare Workers?"]);
 });
 
 test("which-one and not-found events", () => {
