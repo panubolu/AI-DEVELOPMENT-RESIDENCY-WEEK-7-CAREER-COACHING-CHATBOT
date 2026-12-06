@@ -135,19 +135,21 @@ const FIT_ANSWERS = { work_with: "people", setting: "indoors", interests: ["Soci
 function checkShortlist(r) {
   const problems = basicTurn(r);
   const sources = r.events.find((e) => e.type === "sources")?.data.sources ?? [];
-  if (sources.length === 0) problems.push("no sources");
-  for (const s of sources) {
-    const code = s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1];
-    if (!code || !r.text.includes(`(${code})`)) problems.push(`career without its code in the text: ${s.label}`);
-  }
+  const listed = sources.filter((s) => s.publisher.startsWith("O*NET")).map((s) => s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1]);
+  if (listed.length === 0) problems.push("no O*NET sources");
   if (r.events.some((e) => e.type === "status" && /Writing/.test(e.data.message))) problems.push("a model wrote the shortlist");
-  // ADR-0016: "Build my plan" is a tick-box list (the "pick" event) of the shortlisted careers.
-  const pick = r.events.find((e) => e.type === "pick")?.data;
-  if (!pick) problems.push("no Build my plan tick boxes");
+  // ADR-0017: the shortlist is a set of cards (the "cards" event), each with its "Build my plan" tick box.
+  const cards = r.events.find((e) => e.type === "cards")?.data;
+  if (!cards) problems.push("no career cards");
   else {
-    const listed = sources.map((s) => s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1]);
-    if (pick.careers.map((c) => c.code).join() !== listed.join()) problems.push("tick boxes don't match the shortlist");
-    if (pick.answers && "journey" in pick.answers) problems.push("tick boxes carry a journey inside answers (400)");
+    if (cards.careers.map((c) => c.code).join() !== listed.join()) problems.push("cards don't match the O*NET sources");
+    if (cards.answers && "journey" in cards.answers) problems.push("cards carry a journey inside answers (400)");
+    for (const c of cards.careers) {
+      if (!c.details.some((d) => d.label === "Why it fits")) problems.push(`card without "Why it fits": ${c.title}`);
+      // A pay line on a card needs its BLS row in the sources.
+      const pay = c.details.find((d) => d.label === "Pay" && d.text.startsWith("Median"));
+      if (pay && !sources.some((s) => s.publisher.startsWith("BLS OEWS"))) problems.push(`pay without a BLS source: ${c.title}`);
+    }
   }
   return problems;
 }

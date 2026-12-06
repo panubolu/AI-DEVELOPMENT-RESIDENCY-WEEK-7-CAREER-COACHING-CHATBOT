@@ -168,38 +168,67 @@ test("screen readers hear a short message when the answer finishes", () => {
   assert.equal(finishedMessage(failed), "Career data isn't available right now.");
 });
 
-// ---------------------------------------------------------------- plan picker (ADR-0016)
+// ---------------------------------------------------------------- career cards (ADR-0016, ADR-0017)
 
-const pickEvent: Extract<ChatEvent, { type: "pick" }> = {
-  type: "pick",
+const card = (code: string, title: string) => ({
+  code,
+  title,
+  summary: `${title} do this work.`,
+  details: [{ label: "Training", text: "Job Zone 3: medium preparation needed." }],
+});
+
+const cardsEvent: Extract<ChatEvent, { type: "cards" }> = {
+  type: "cards",
   careers: [
-    { code: "25-3041.00", title: "Tutors" },
-    { code: "25-2011.00", title: "Preschool Teachers, Except Special Education" },
-    { code: "39-9011.00", title: "Childcare Workers" },
+    card("25-3041.00", "Tutors"),
+    card("25-2011.00", "Preschool Teachers, Except Special Education"),
+    card("39-9011.00", "Childcare Workers"),
   ],
   answers: { work_with: "people", setting: null, interests: ["Social"], schooling: "one_to_two_years", avoid: [] },
   past_code: null,
 };
 
-test("the pick event survives the stream, and broken ones are dropped", () => {
-  const { type, ...data } = pickEvent;
-  assert.deepEqual(parseFrame(encodeEvent(pickEvent).trim()), pickEvent);
-  assert.equal(toEvent(type, { ...data, careers: [] }), null, "nothing to pick");
-  assert.equal(toEvent(type, { ...data, careers: [{ code: "nurse", title: "Nurse" }] }), null, "not an O*NET code");
+test("the cards event survives the stream, and broken ones are dropped", () => {
+  const { type, ...data } = cardsEvent;
+  assert.deepEqual(parseFrame(encodeEvent(cardsEvent).trim()), cardsEvent);
+  assert.equal(toEvent(type, { ...data, careers: [] }), null, "no cards");
+  assert.equal(toEvent(type, { ...data, careers: [{ ...card("nurse", "Nurse") }] }), null, "not an O*NET code");
+  assert.equal(toEvent(type, { ...data, careers: [{ ...card("29-1141.00", "Nurse"), summary: 5 }] }), null, "summary not text");
+  assert.equal(toEvent(type, { ...data, careers: [{ ...card("29-1141.00", "Nurse"), details: [{ label: "Pay" }] }] }), null, "detail without text");
   assert.equal(toEvent(type, { ...data, past_code: "cashier" }), null);
   assert.equal(toEvent(type, { ...data, answers: "Social" }), null);
+  // A summary may be missing (null), and unknown fields are dropped.
+  const extra = toEvent(type, { ...data, careers: [{ ...card("29-1141.00", "Nurse"), summary: null, html: "<b>x</b>" }] });
+  assert.deepEqual(extra && extra.type === "cards" ? extra.careers[0] : null, { ...card("29-1141.00", "Nurse"), summary: null });
 });
 
-test("ticking careers builds a plan request in list order, with the answers", () => {
-  const turn = applyEvent(botTurn(1, { journey: "fit", ...pickEvent.answers! }), pickEvent);
-  assert.ok(turn.pick);
+test("ticking cards builds a plan request in list order, with the answers", () => {
+  const turn = applyEvent(botTurn(1, { journey: "fit", ...cardsEvent.answers! }), cardsEvent);
+  assert.ok(turn.cards);
   const ticked = ["39-9011.00", "25-3041.00"]; // ticked in a different order
-  assert.deepEqual(planRequest(turn.pick, ticked), {
-    journey: "plan", codes: ["25-3041.00", "39-9011.00"], answers: pickEvent.answers, past_code: null,
+  assert.deepEqual(planRequest(turn.cards, ticked), {
+    journey: "plan", codes: ["25-3041.00", "39-9011.00"], answers: cardsEvent.answers, past_code: null,
   });
-  assert.equal(planLabel(turn.pick, ticked), "Build my plan: Tutors and Childcare Workers");
-  assert.equal(planLabel(turn.pick, ["25-2011.00"]), "Build my plan: Preschool Teachers, Except Special Education");
-  assert.match(finishedMessage({ ...applyEvent(turn, { type: "done" }) }), /Tick up to 3 careers/);
+  assert.equal(planLabel(turn.cards, ticked), "Build my plan: Tutors and Childcare Workers");
+  assert.equal(planLabel(turn.cards, ["25-2011.00"]), "Build my plan: Preschool Teachers, Except Special Education");
+  assert.equal(
+    finishedMessage(applyEvent(turn, { type: "done" })),
+    "Answer ready. 3 careers below. Tick up to 3 to build your plan, or choose a next step."
+  );
+});
+
+test("the overview's sections survive the stream, and broken ones are dropped", () => {
+  const event: Extract<ChatEvent, { type: "sections" }> = {
+    type: "sections",
+    sections: [{ title: "Skills", items: ["Active Listening", "Speaking"] }, { title: "Pay and outlook", items: ["Median $93,600 a year."] }],
+  };
+  assert.deepEqual(parseFrame(encodeEvent(event).trim()), event);
+  assert.equal(toEvent("sections", { sections: [] }), null);
+  assert.equal(toEvent("sections", { sections: [{ title: "Skills", items: [] }] }), null, "empty section");
+  assert.equal(toEvent("sections", { sections: [{ title: "Skills", items: [1] }] }), null, "item not text");
+  const turn = applyEvent(applyEvent(botTurn(1, req), event), { type: "done" });
+  assert.equal(turn.sections.length, 2);
+  assert.equal(finishedMessage(turn), "Answer ready. 2 sections of details below.");
 });
 
 test("a plan needs 1 to 3 careers, with a message that says how to fix it", () => {

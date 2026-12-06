@@ -1,6 +1,7 @@
 import "server-only";
 import { careerProfile } from "../data/retrieval";
 import { guardedAnswer } from "./answer";
+import { exploreSections } from "./cards";
 import type { CareerRef } from "./chat-request";
 import type { ChatEvent } from "./events";
 import { findCareer } from "./find-career";
@@ -45,12 +46,15 @@ export async function* exploreCareer(
   });
   if (outcome === "stopped") return;
 
+  // The overview gets the expandable sections, written by code from the record (C2, ADR-0017).
+  // An answer to a specific question ("What are the pay and outlook?") stays on its own.
+  if (req.question === null) yield { type: "sections", sections: exploreSections(profile) };
   yield* careerNotices(profile);
   yield { type: "sources", sources: careerSources(profile) };
   const retry = { journey: "explore" as const, code: profile.onet_soc_code, question: req.question };
   yield {
     type: "next_steps",
-    options: withTryAgain(retry, exploreNextSteps(profile.onet_soc_code, found.alternatives), outcome === "unavailable"),
+    options: withTryAgain(retry, exploreNextSteps(profile.onet_soc_code, found.alternatives, req.question === null), outcome === "unavailable"),
   };
   yield { type: "done" };
 }

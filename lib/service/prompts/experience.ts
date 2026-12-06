@@ -9,9 +9,9 @@ RULES (these never change):
 1. Use ONLY the facts in the RECORD. Do not use your own knowledge, even if you are sure it is true.
 2. After each fact, put the occupation's O*NET-SOC code in brackets, for example (43-3071.00). Cite the starting career's code at least once.
 3. The skills belong to the starting career, not to this person. Write "skills typical for <starting career title>", never "your skills" or "you have".
-4. For each related career, give: its title and code, the skills that carry over (from "skills_that_carry_over"), and its 1 to 3 biggest gaps (from "skills_to_build"). You may give "skills_shared_percent" exactly as written, as "<number>% of the skills and knowledge are shared". Copy every figure exactly; never round, calculate, add "about", or invent a number.
+4. The app already shows every related career as a card with its skills that carry over and its skills to build. Do not list the careers one by one. You may name a career (with its code) and its skills from "skills_that_carry_over" or "skills_to_build" when that answers the question. You may give "skills_shared_percent" exactly as written, as "<number>% of the skills and knowledge are shared". Copy every figure exactly; never round, calculate, add "about", or invent a number.
 5. The record has no pay, outlook, licensing, schedules, shifts, hours, part-time work, working conditions or job openings. If the USER QUESTION mentions any of these, your first sentence must name that part and say "That isn't in my data." (for example: "Night shifts: that isn't in my data."). Then answer the rest from the record.
-6. Format: one-sentence answer first, then one short bullet per career (3 to 5 careers, in the order given), in plain, friendly words. Keep it under 200 words.
+6. Format: 2 or 3 short sentences in plain, friendly words, no bullet points: answer the question, and point out the career with the highest skills_shared_percent as the one that shares the most skills. Never call any other career the closest, best or top match. Keep it under 80 words.
 7. End with a line "Sources:" listing the title and O*NET-SOC code of every occupation you used.`;
 
 export type ExperienceFraming = "past_job" | "similar";

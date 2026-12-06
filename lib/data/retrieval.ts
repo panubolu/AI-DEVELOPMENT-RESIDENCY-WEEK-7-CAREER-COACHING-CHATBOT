@@ -152,9 +152,12 @@ export type SkillComparison = {
   gaps: string[];
 };
 
-/** "Build my plan" (UC-4): records for 1-3 careers in one query, in the order given; unknown codes are skipped. */
-export async function careerProfiles(codes: unknown): Promise<CareerProfile[]> {
-  return (await call<CareerProfile[] | null>("career_profiles", { codes: cleanCodes(codes) })) ?? [];
+/**
+ * Records for several careers in one query, in the order given; unknown codes are skipped.
+ * "Build my plan" (UC-4) allows 1-3; the shortlist cards (D3) pass `max` 5 for pay.
+ */
+export async function careerProfiles(codes: unknown, max = 3): Promise<CareerProfile[]> {
+  return (await call<CareerProfile[] | null>("career_profiles", { codes: cleanCodes(codes, max) })) ?? [];
 }
 
 /** "Build my plan" with a past job: skills typical for the past job that each career also needs, and its gaps. */

@@ -20,15 +20,11 @@ const tryAgain = (reason: FallbackReason, what = "answer") =>
 /** Safe summary for "Use my experience" / "Careers like this". */
 export function experienceSafeSummary(start: CareerProfile, related: RelatedCareer[], reason: FallbackReason = "unchecked"): string {
   const c = `(${start.onet_soc_code})`;
+  // The cards below the answer show each career's skills and gaps (ADR-0017), so the summary only introduces them.
   const lines = [
-    `${why(reason)}, so here are careers related to ${start.title} ${c}, straight from my records.${tryAgain(reason)}`,
-    "",
+    `${why(reason)}, so here are ${related.length === 1 ? "1 career" : `${related.length} careers`} related to ${start.title} ${c}, straight from my records.${tryAgain(reason)}`,
+    "Each card shows the skills that carry over and the skills to build.",
   ];
-  for (const r of related) {
-    const carry = r.shared_skills.length ? `skills that carry over: ${r.shared_skills.join(", ")}` : "no shared skills listed";
-    const gaps = r.gaps.length ? `; skills to build: ${r.gaps.slice(0, 3).join(", ")}` : "";
-    lines.push(`- **${r.title}** (${r.onet_soc_code}): ${carry}${gaps}.`);
-  }
   lines.push("", "Sources:", `${start.title}, ${start.onet_soc_code}`, ...related.map((r) => `${r.title}, ${r.onet_soc_code}`));
   return lines.join("\n");
 }
@@ -53,8 +49,8 @@ export function planSafeSummary(careers: PlanCareer[], past: CareerProfile | nul
   return lines.join("\n");
 }
 
-const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
-const count = (n: number) => n.toLocaleString("en-US");
+export const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
+export const count = (n: number) => n.toLocaleString("en-US");
 
 export function safeSummary(p: CareerProfile, reason: FallbackReason = "unchecked"): string {
   const c = `(${p.onet_soc_code})`;

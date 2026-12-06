@@ -5,7 +5,8 @@ import type { CareerRef } from "./chat-request";
 import type { ChatEvent } from "./events";
 import { findCareer } from "./find-career";
 import { CLAIMS_USER_SKILL, factsFrom } from "./grounding";
-import { experienceNextSteps, pickForPlan, withTryAgain } from "./next-steps";
+import { cardsEvent, relatedCards } from "./cards";
+import { experienceNextSteps, withTryAgain } from "./next-steps";
 import { EXPERIENCE_SYSTEM, experienceRecord, experienceUserMessage } from "./prompts/experience";
 import { experienceSafeSummary } from "./safe-summary";
 import { experienceSources } from "./sources";
@@ -48,14 +49,16 @@ export async function* relatedCareersJourney(
     safeSummary: (reason) => experienceSafeSummary(start, related, reason),
     signal,
     purpose: "experience",
-    maxTokens: 800, // 5 careers plus sources: 600 cut the sources off in live testing
+    // A short answer since ADR-0017: the cards carry each career's skills and gaps.
+    // Room to spare, because a cut-off answer is replaced by the safe summary.
+    maxTokens: 500,
   });
   if (outcome === "stopped") return;
 
   yield { type: "sources", sources: experienceSources(start, related) };
   const retry = { journey: "experience" as const, code: start.onet_soc_code, similar: req.similar, question: req.question };
   // `past_code` is the user's most recent job; null for "Careers like this" (not their job).
-  yield pickForPlan(related, null, req.similar ? null : start.onet_soc_code);
-  yield { type: "next_steps", options: withTryAgain(retry, experienceNextSteps(related), outcome === "unavailable") };
+  yield cardsEvent(relatedCards(related, start.title), null, req.similar ? null : start.onet_soc_code);
+  yield { type: "next_steps", options: withTryAgain(retry, experienceNextSteps(), outcome === "unavailable") };
   yield { type: "done" };
 }

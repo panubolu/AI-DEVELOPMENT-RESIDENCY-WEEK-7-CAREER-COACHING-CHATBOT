@@ -7,7 +7,8 @@
 //   choices     the app needs one answer before it can go on (e.g. "Which one did you mean?")
 //   notice      a fixed message from the app about a gap in the data (exact wording, never from the model)
 //   sources     the records the answer was built from (O*NET, BLS)
-//   pick        careers the user can tick (1-3) for "Build my plan" (UC-4, ADR-0016)
+//   cards       a list of careers as cards, each with "Tell me more" and a tick box for "Build my plan" (D3, ADR-0016/0017)
+//   sections    expandable sections about one career, written by code from its record (C2, ADR-0017)
 //   next_steps  2-5 tappable follow-ups (UC rule 1: the app leads)
 //   done        the turn is complete
 //   error       a friendly message; never internal details. Ends the turn. retry: true = offer "Try again"
@@ -18,8 +19,14 @@ import type { FitAnswers } from "./fit.ts";
 /** A plan covers 1 to 3 careers (UC-4; the server checks this again in chat-request.ts). */
 export const PLAN_MAX_CAREERS = 3;
 
-/** A career the user can tick for their plan. */
-export type PickCareer = { code: string; title: string };
+/**
+ * One career card (D3). Every word comes from the records, laid out by code: `summary` is
+ * O*NET's one-line description, `details` are labelled facts such as "Why it fits".
+ */
+export type CareerCard = { code: string; title: string; summary: string | null; details: { label: string; text: string }[] };
+
+/** One expandable section about a career (C2), e.g. "What you'd do" with its tasks. */
+export type Section = { title: string; items: string[] };
 
 export type Source = {
   /** e.g. "O*NET 31.0" or "BLS OEWS, May 2025" */
@@ -45,7 +52,8 @@ export type ChatEvent =
   | { type: "notice"; message: string }
   | { type: "sources"; sources: Source[] }
   /** The browser sends { journey: "plan", codes: <the ticked codes>, answers, past_code }. */
-  | { type: "pick"; careers: PickCareer[]; answers: FitAnswers | null; past_code: string | null }
+  | { type: "cards"; careers: CareerCard[]; answers: FitAnswers | null; past_code: string | null }
+  | { type: "sections"; sections: Section[] }
   | { type: "next_steps"; options: Option[] }
   | { type: "done" }
   /** retry: true means the browser should offer "Try again", resending the same request (NFR-R1). */

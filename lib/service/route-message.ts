@@ -5,7 +5,7 @@ import { exploreCareer } from "./explore-career";
 import { NO_ANSWERS } from "./fit";
 import { fitCareers } from "./fit-careers";
 import { completeJson, GatewayError } from "./gateway";
-import { parseRoute, ROUTE_SCHEMA, ROUTE_SYSTEM, routeUserMessage } from "./prompts/route";
+import { parseRoute, ROUTE_SCHEMA, ROUTE_SYSTEM, routeUserMessage, typedQuestion } from "./prompts/route";
 import { relatedCareersJourney } from "./related-careers";
 import { closeMatches } from "./resolve";
 
@@ -48,7 +48,7 @@ export async function* routeMessage(message: string, signal: AbortSignal): Async
   const { journey, searchTerms } = route;
 
   if (journey === "explore_career" && searchTerms) {
-    yield* exploreCareer({ job: searchTerms, question: message }, signal);
+    yield* exploreCareer({ job: searchTerms, question: typedQuestion(message, searchTerms) }, signal);
     return;
   }
   if (journey === "use_my_experience" && searchTerms) {

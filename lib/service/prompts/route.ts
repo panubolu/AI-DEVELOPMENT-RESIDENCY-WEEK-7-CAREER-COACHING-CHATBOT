@@ -51,6 +51,23 @@ export function routeUserMessage(message: string): string {
   return `<message>\n${message.replace(/[<>]/g, " ")}\n</message>`;
 }
 
+// Words that ask for nothing beyond "tell me about this job".
+const OVERVIEW_WORDS = new Set(
+  "a an the about tell me more what whats is are explore career careers job jobs as being on info information show i want to know learn please".split(" ")
+);
+const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean).map((w) => w.replace(/s$/, ""));
+
+/**
+ * The question to answer about a typed job, or null for an overview (ADR-0017): "Fine Artist" or
+ * "tell me about nurses" names only the job, so it gets the short answer and the sections, the
+ * same as tapping "Explore a career". "What do nurses earn?" is a real question and is kept.
+ */
+export function typedQuestion(message: string, searchTerms: string): string | null {
+  const job = new Set(words(searchTerms));
+  const extra = words(message).filter((w) => !job.has(w) && !OVERVIEW_WORDS.has(w) && !OVERVIEW_WORDS.has(`${w}s`));
+  return extra.length === 0 ? null : message;
+}
+
 /** The model's reply is untrusted: keep only allowed values; anything odd becomes "unclear". */
 export function parseRoute(raw: unknown): Route {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
