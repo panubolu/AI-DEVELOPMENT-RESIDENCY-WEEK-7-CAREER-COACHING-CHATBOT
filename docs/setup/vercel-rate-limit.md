@@ -22,12 +22,16 @@ Tip: to watch first without blocking anyone, set the action to **Log** for a day
 
 From PowerShell, send 11 requests in a row to the deployed app. The first 10 should answer 200 and the 11th should answer 429. This uses "Find careers that fit me", which makes no AI call, so the test costs nothing.
 
-The site is locked (ADR-0015), so the check first opens your shareable link to get its access cookie (`-SessionVariable` keeps the cookie for the next requests). Replace both addresses with yours; the share link is the one from [vercel-deploy.md](vercel-deploy.md) step 4.
+The site is locked (ADR-0015), so the check first opens your shareable link to get its access cookie (`-SessionVariable` keeps the cookie for the next requests). `Read-Host` asks for the share link (from [vercel-deploy.md](vercel-deploy.md) step 4) when you run it, so the link is never saved in a file. If your app's address isn't `career-coach-week7.vercel.app`, change `$url` first.
+
+Run it in PowerShell, then paste the share link when it asks:
 
 ```powershell
-$share = "https://YOUR-APP.vercel.app/?_vercel_share=YOUR-TOKEN"; $url = "https://YOUR-APP.vercel.app/api/chat"; Invoke-WebRequest -Uri $share -SessionVariable s -UseBasicParsing | Out-Null; 1..11 | ForEach-Object { try { (Invoke-WebRequest -Uri $url -WebSession $s -Method Post -ContentType "application/json" -Body '{"journey":"fit","interests":["Social"]}' -UseBasicParsing).StatusCode } catch { $_.Exception.Response.StatusCode.value__ } }
+$share = Read-Host "Paste your share link"; $url = "https://career-coach-week7.vercel.app/api/chat"; Invoke-WebRequest -Uri $share -SessionVariable s -UseBasicParsing | Out-Null; 1..11 | ForEach-Object { try { (Invoke-WebRequest -Uri $url -WebSession $s -Method Post -ContentType "application/json" -Body '{"journey":"fit","interests":["Social"]}' -UseBasicParsing).StatusCode } catch { $_.Exception.Response.StatusCode.value__ } }
 ```
 
 If every answer is 401, the access cookie wasn't set: open the share link in a browser to check it works, then try again.
 
-Then wait 10 minutes and confirm a request works again.
+Then wait 10 minutes and confirm a request works again. The check uses up your own limit for 10 minutes, so the app shows "You've sent a lot of messages" until then (seen in the first live run, 2026-12-04).
+
+Don't screenshot the window after pasting the link: the link shows in it. If it does end up in a screenshot or chat, make a new one (Share → "Only people with access", then back to "Anyone with the link").

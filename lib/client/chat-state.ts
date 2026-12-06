@@ -3,7 +3,7 @@
 // only and is gone when the tab closes (decision D-5): nothing is stored or sent elsewhere.
 
 import type { ChatRequest } from "../service/chat-request.ts";
-import type { ChatEvent, Option, Source } from "../service/events.ts";
+import { PLAN_MAX_CAREERS, type ChatEvent, type Option, type Source } from "../service/events.ts";
 import { CONNECTION_LOST_MESSAGE } from "./chat-errors.ts";
 
 export type Start = NonNullable<Option["start"]>;
@@ -27,6 +27,8 @@ export type BotTurn = {
   choices: { question: string; options: Option[] } | null;
   notices: string[];
   sources: Source[];
+  /** Careers to tick for "Build my plan" (ADR-0016). */
+  pick: Pick | null;
   nextSteps: Option[];
   error: { message: string; retry: boolean } | null;
   /** The request this answers, resent by "Try again". */
@@ -34,6 +36,28 @@ export type BotTurn = {
 };
 
 export type Turn = UserTurn | AskTurn | BotTurn;
+
+export type Pick = Omit<Extract<ChatEvent, { type: "pick" }>, "type">;
+
+/** What is wrong with ticking `count` careers, or null when the plan can be built (UC-4: 1 to 3). */
+export function pickProblem(count: number): string | null {
+  if (count === 0) return "Tick at least 1 career for your plan.";
+  if (count > PLAN_MAX_CAREERS) return `A plan covers up to ${PLAN_MAX_CAREERS} careers. Untick ${count - PLAN_MAX_CAREERS === 1 ? "1 career" : `${count - PLAN_MAX_CAREERS} careers`} to go on.`;
+  return null;
+}
+
+/** The plan request for the ticked careers, in the order they are listed (best match first). */
+export function planRequest(pick: Pick, ticked: string[]): ChatRequest {
+  const codes = pick.careers.map((c) => c.code).filter((code) => ticked.includes(code));
+  return { journey: "plan", codes, answers: pick.answers, past_code: pick.past_code };
+}
+
+/** What the chat shows as the user's reply, e.g. "Build my plan: Tutors and Cashiers". */
+export function planLabel(pick: Pick, ticked: string[]): string {
+  const titles = pick.careers.filter((c) => ticked.includes(c.code)).map((c) => c.title);
+  const list = titles.length > 1 ? `${titles.slice(0, -1).join(", ")} and ${titles.at(-1)}` : titles[0];
+  return `Build my plan: ${list}`;
+}
 
 export const JOB_QUESTIONS: Record<"explore" | "experience", string> = {
   explore: 'Which career would you like to explore? Type a job title, for example "nurse" or "data analyst".',
@@ -51,6 +75,7 @@ export function botTurn(id: number, request: ChatRequest): BotTurn {
     choices: null,
     notices: [],
     sources: [],
+    pick: null,
     nextSteps: [],
     error: null,
     request,
@@ -73,6 +98,8 @@ export function applyEvent(t: BotTurn, e: ChatEvent): BotTurn {
       return { ...t, notices: [...t.notices, e.message] };
     case "sources":
       return { ...t, sources: e.sources };
+    case "pick":
+      return { ...t, pick: { careers: e.careers, answers: e.answers, past_code: e.past_code } };
     case "next_steps":
       return { ...t, nextSteps: e.options };
     case "done":
@@ -104,5 +131,6 @@ export function finishedMessage(t: BotTurn): string {
   if (t.phase === "error") return t.error?.message ?? "";
   if (t.notices.includes(STOPPED_MESSAGE)) return "Answer stopped.";
   if (t.choices) return `${t.choices.question} ${t.choices.options.length} choices below.`;
+  if (t.pick) return `Answer ready. Tick up to ${PLAN_MAX_CAREERS} careers below to build your plan, or choose a next step.`;
   return t.nextSteps.length ? `Answer ready. ${t.nextSteps.length} next steps below.` : "Answer ready.";
 }

@@ -20,7 +20,8 @@ export default function Home() {
 
       <Chat />
 
-      <Box component="footer" className="no-print" sx={{ borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>
+      {/* flex: 1: on a tall window the footer fills the space left at the bottom, instead of a gap above the message box. */}
+      <Box component="footer" className="no-print" sx={{ flex: 1, borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>
         <Container maxWidth="md" sx={{ py: 3 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
             This site includes information from the{" "}

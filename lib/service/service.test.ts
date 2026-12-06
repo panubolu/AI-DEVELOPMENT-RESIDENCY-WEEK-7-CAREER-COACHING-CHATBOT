@@ -164,4 +164,5 @@ test("sources come from the records, not the model", () => {
   assert.equal(sources[0].label, "Registered Nurses (29-1141.00)");
   assert.equal(sources[0].url, "https://www.onetonline.org/link/summary/29-1141.00");
   assert.equal(sources[1].publisher, "BLS OEWS, May 2025");
+  assert.equal(sources[1].url, "https://www.bls.gov/oes/tables.htm"); // every source has a link
 });

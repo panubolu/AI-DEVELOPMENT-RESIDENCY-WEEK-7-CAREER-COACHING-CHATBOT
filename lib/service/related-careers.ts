@@ -5,7 +5,7 @@ import type { CareerRef } from "./chat-request";
 import type { ChatEvent } from "./events";
 import { findCareer } from "./find-career";
 import { CLAIMS_USER_SKILL, factsFrom } from "./grounding";
-import { experienceNextSteps, withTryAgain } from "./next-steps";
+import { experienceNextSteps, pickForPlan, withTryAgain } from "./next-steps";
 import { EXPERIENCE_SYSTEM, experienceRecord, experienceUserMessage } from "./prompts/experience";
 import { experienceSafeSummary } from "./safe-summary";
 import { experienceSources } from "./sources";
@@ -54,7 +54,8 @@ export async function* relatedCareersJourney(
 
   yield { type: "sources", sources: experienceSources(start, related) };
   const retry = { journey: "experience" as const, code: start.onet_soc_code, similar: req.similar, question: req.question };
-  const steps = experienceNextSteps(related, req.similar ? null : start.onet_soc_code);
-  yield { type: "next_steps", options: withTryAgain(retry, steps, outcome === "unavailable") };
+  // `past_code` is the user's most recent job; null for "Careers like this" (not their job).
+  yield pickForPlan(related, null, req.similar ? null : start.onet_soc_code);
+  yield { type: "next_steps", options: withTryAgain(retry, experienceNextSteps(related), outcome === "unavailable") };
   yield { type: "done" };
 }

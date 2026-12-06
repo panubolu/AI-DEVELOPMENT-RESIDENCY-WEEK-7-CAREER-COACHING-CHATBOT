@@ -170,17 +170,13 @@ export const answersOnly = (a: FitAnswers): FitAnswers => ({
 
 const fitRequest = (a: FitAnswers): NonNullable<Option["request"]> => ({ journey: "fit", ...answersOnly(a) });
 
-/** UC-1 step 4: tell me more, build my plan, change my answers. */
-export function fitNextSteps(matches: InterestMatch[], a: FitAnswers): Option[] {
+/** UC-1 step 4: tell me more, change my answers. "Build my plan" is the tick-box list (pickForPlan, ADR-0016). */
+export function fitNextSteps(matches: InterestMatch[]): Option[] {
   return [
     ...matches.slice(0, 2).map((m) => ({
       label: `Tell me more: ${m.title}`,
       request: { journey: "explore" as const, code: m.onet_soc_code, question: null },
     })),
-    {
-      label: "Build my plan",
-      request: { journey: "plan", codes: matches.slice(0, 3).map((m) => m.onet_soc_code), answers: answersOnly(a), past_code: null },
-    },
     { label: "Change my answers", start: "fit" },
   ];
 }

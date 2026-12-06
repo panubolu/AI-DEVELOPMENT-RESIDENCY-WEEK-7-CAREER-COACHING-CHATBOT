@@ -39,7 +39,7 @@ export function FitQuestion({ step, active, onAnswer }: { step: number; active: 
         <Box component="legend" sx={{ p: 0, mb: 1 }}>
           <Typography component="span" variant="body2" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
             {progress}
-          </Typography>
+          </Typography>{" "}
           <Typography component="span" variant="body1" sx={{ display: "block", fontWeight: 600 }}>
             {q.question}
           </Typography>

@@ -167,7 +167,8 @@ All six are `SECURITY INVOKER` (read-only rights, RLS applies), `STABLE`, use a 
 | `notice` | `{ message }` | After the answer, when the data has a known gap. Fixed wording sent by code, never by the model |
 | `sources` | `{ sources: [{ publisher, label, note?, url? }] }` | After the answer. Built in code from the records, not from the model |
 | `choices` | `{ question, options: [{ label, request? , start? }] }` | The app needs one answer first, e.g. "Which one did you mean?" A tap sends `request` back as-is; `start` opens a journey's first question in the browser |
-| `next_steps` | `{ options: [{ label, request?, start? }] }` | 2–5 tappable follow-ups at the end of a turn, built in code, including "Build my plan" after UC-1, UC-2 and UC-3 |
+| `pick` | `{ careers: [{ code, title }], answers, past_code }` | After a list of careers (UC-1 shortlist, UC-3 related careers): tick boxes for "Build my plan". The browser sends `{ journey: "plan", codes: <1–3 ticked>, answers, past_code }` ([ADR-0016](adr/0016-plan-picker-and-tidy-answers.md)) |
+| `next_steps` | `{ options: [{ label, request?, start? }] }` | 2–5 tappable follow-ups at the end of a turn, built in code. After UC-2 this includes "Build my plan" for that one career |
 | `done` | `{}` | The answer is complete |
 | `error` | `{ message, retry? }` | A friendly message only; details go to the server log. Ends the turn. `retry: true` means the screen offers "Try again", resending the same request ([ADR-0013](adr/0013-error-handling.md)) |
 
