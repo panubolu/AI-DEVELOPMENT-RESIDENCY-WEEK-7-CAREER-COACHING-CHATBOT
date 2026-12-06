@@ -27,16 +27,32 @@ export function experienceSources(start: CareerProfile, related: RelatedCareer[]
   return [onetSource(start.title, start.onet_soc_code), ...related.map((r) => onetSource(r.title, r.onet_soc_code))];
 }
 
+/** The BLS pay table behind a career's pay figure, or null when pay isn't in the record. */
+export function paySource(p: CareerProfile): Source | null {
+  if (!p.pay) return null;
+  return {
+    publisher: `BLS OEWS, May ${p.pay.data_year}`,
+    label: `${p.pay.bls_title} (${p.pay.bls_code})`,
+    note: p.pay.match === "wider_group" ? "Pay is for a wider BLS group." : undefined,
+    url: BLS_OEWS_URL,
+  };
+}
+
+/** "Find careers that fit me": each shortlisted career, then the BLS pay rows its card quotes (ADR-0017). */
+export function fitSources(matches: { title: string; onet_soc_code: string }[], profiles: CareerProfile[]): Source[] {
+  const pay = matches
+    .map((m) => profiles.find((p) => p.onet_soc_code === m.onet_soc_code))
+    .filter((p): p is CareerProfile => p?.pay?.median_annual != null)
+    .map((p) => paySource(p)!)
+    // Two careers can share one wider BLS group: list that row once.
+    .filter((s, i, all) => all.findIndex((x) => x.label === s.label) === i);
+  return [...matches.map((m) => onetSource(m.title, m.onet_soc_code)), ...pay];
+}
+
 export function careerSources(p: CareerProfile): Source[] {
   const sources: Source[] = [onetSource(p.title, p.onet_soc_code)];
-  if (p.pay) {
-    sources.push({
-      publisher: `BLS OEWS, May ${p.pay.data_year}`,
-      label: `${p.pay.bls_title} (${p.pay.bls_code})`,
-      note: p.pay.match === "wider_group" ? "Pay is for a wider BLS group." : undefined,
-      url: BLS_OEWS_URL,
-    });
-  }
+  const pay = paySource(p);
+  if (pay) sources.push(pay);
   if (p.outlook) {
     sources.push({
       publisher: `BLS Employment Projections ${p.outlook.period}`,

@@ -190,12 +190,12 @@ export function Chat() {
     setTimeout(() => inputRef.current?.focus(), 0);
   }
 
-  /** "Build my plan" with the ticked careers (ADR-0016). */
+  /** "Build my plan" with the careers ticked on the cards (ADR-0016, ADR-0017). */
   function build(t: BotTurn, ticked: string[]) {
-    if (!t.pick) return;
+    if (!t.cards) return;
     setFit(null);
     setJobFor(null);
-    void send(planRequest(t.pick, ticked), planLabel(t.pick, ticked), true);
+    void send(planRequest(t.cards, ticked), planLabel(t.cards, ticked), true);
   }
 
   async function copy(t: BotTurn) {

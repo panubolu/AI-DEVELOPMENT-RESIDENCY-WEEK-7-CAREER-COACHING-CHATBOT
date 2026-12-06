@@ -11,10 +11,12 @@ import type { BotTurn } from "@/lib/client/chat-state";
 import type { Option } from "@/lib/service/events";
 import { tidyAnswer } from "@/lib/client/answer-text";
 import { AnswerText } from "./AnswerText";
-import { PlanPicker } from "./PlanPicker";
+import { AnswerSections } from "./AnswerSections";
+import { CareerCards } from "./CareerCards";
 
-// One answer from the app: progress, the checked text, data notices, sources (UC-7),
-// and the next steps or choices (E1). Only the latest answer has buttons.
+// One answer from the app: progress, the checked text, the overview's sections or the career
+// cards (ADR-0017), data notices, sources (UC-7), and the next steps or choices (E1).
+// Only the latest answer has buttons.
 
 type Props = {
   turn: BotTurn;
@@ -53,6 +55,20 @@ export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint, on
       )}
 
       {turn.text && <AnswerText text={tidyAnswer(turn.text, turn.sources.length > 0)} />}
+
+      {turn.sections.length > 0 && <AnswerSections id={turn.id} sections={turn.sections} />}
+
+      {turn.cards && (
+        <CareerCards
+          // A new key when the controls appear, so the tick boxes start empty.
+          key={active && turn.phase === "done" ? "active" : "static"}
+          id={turn.id}
+          cards={turn.cards}
+          active={active && turn.phase === "done"}
+          onBuild={onBuild}
+          onMore={(c) => onOption({ label: `Tell me more: ${c.title}`, request: { journey: "explore", code: c.code, question: null } })}
+        />
+      )}
 
       {turn.notices.map((n, i) => (
         <Alert key={i} severity="info" variant="outlined">
@@ -121,12 +137,6 @@ export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint, on
         </Box>
       )}
       {!active && turn.choices && <Typography variant="body1">{turn.choices.question}</Typography>}
-
-      {active && turn.pick && turn.phase === "done" && (
-        <Box className="no-print">
-          <PlanPicker id={turn.id} pick={turn.pick} onBuild={onBuild} />
-        </Box>
-      )}
 
       {active && turn.nextSteps.length > 0 && (
         <Box className="no-print">

@@ -136,21 +136,13 @@ export function whyItFits(m: InterestMatch, a: FitAnswers): string {
   return parts.join("; ");
 }
 
-/** The shortlist text. Every fact comes from the records and each career carries its code. */
-export function shortlistText(matches: InterestMatch[], a: FitAnswers): string {
+/** The line above the shortlist cards (D3, ADR-0017): the cards themselves carry each career's facts. */
+export function shortlistIntro(matches: InterestMatch[], a: FitAnswers): string {
   const lines = [
     matches.length >= SHORTLIST_SIZE
-      ? `Here are ${matches.length} careers in my data that fit your answers, best match first:`
-      : `Only ${matches.length === 1 ? "1 career" : `${matches.length} careers`} in my data ${matches.length === 1 ? "fits" : "fit"} your answers well:`,
-    "",
+      ? `Here are ${matches.length} careers in my data that fit your answers, best match first.`
+      : `Only ${matches.length === 1 ? "1 career" : `${matches.length} careers`} in my data ${matches.length === 1 ? "fits" : "fit"} your answers well.`,
   ];
-  matches.forEach((m, i) => {
-    const zone = jobZoneLabel(m.job_zone, m.job_zone_name);
-    lines.push(
-      `${i + 1}. **${m.title}** (${m.onet_soc_code}): ${oneLine(m.description)}`,
-      `   Why it fits: ${whyItFits(m, a)}.${zone ? ` ${zone}.` : ""}`
-    );
-  });
   if (a.avoid.length) {
     lines.push("", `I left out careers where O*NET says this happens once a week or more: ${a.avoid.map((k) => AVOID[k].label.toLowerCase()).join("; ")}.`);
   }
@@ -170,15 +162,12 @@ export const answersOnly = (a: FitAnswers): FitAnswers => ({
 
 const fitRequest = (a: FitAnswers): NonNullable<Option["request"]> => ({ journey: "fit", ...answersOnly(a) });
 
-/** UC-1 step 4: tell me more, change my answers. "Build my plan" is the tick-box list (pickForPlan, ADR-0016). */
-export function fitNextSteps(matches: InterestMatch[]): Option[] {
-  return [
-    ...matches.slice(0, 2).map((m) => ({
-      label: `Tell me more: ${m.title}`,
-      request: { journey: "explore" as const, code: m.onet_soc_code, question: null },
-    })),
-    { label: "Change my answers", start: "fit" },
-  ];
+/**
+ * UC-1 step 4. "Tell me more" and the "Build my plan" tick box are on each career card
+ * (ADR-0016, ADR-0017), so the only next step left here is changing the answers.
+ */
+export function fitNextSteps(): Option[] {
+  return [{ label: "Change my answers", start: "fit" }];
 }
 
 /** No interest was picked ("not sure" twice): ask the activities question once, keeping the other answers. */

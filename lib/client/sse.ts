@@ -4,7 +4,7 @@
 // The stream comes from our own server, but it is still checked: only known event types with
 // the expected field types are passed on, so a broken or unexpected frame can never reach the screen.
 
-import type { ChatEvent, Option, PickCareer, Source } from "../service/events.ts";
+import type { CareerCard, ChatEvent, Option, Section, Source } from "../service/events.ts";
 import type { FitAnswers } from "../service/fit.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -37,10 +37,37 @@ function sources(v: unknown): Source[] | null {
 
 const CODE = /^\d{2}-\d{4}\.\d{2}$/;
 
-function careers(v: unknown): PickCareer[] | null {
+const isLabelled = (d: unknown): d is { label: string; text: string } => isObject(d) && isString(d.label) && isString(d.text);
+
+function careers(v: unknown): CareerCard[] | null {
   if (!Array.isArray(v) || v.length === 0) return null;
-  const list = v.filter((c): c is PickCareer => isObject(c) && isString(c.code) && CODE.test(c.code) && isString(c.title));
-  return list.length === v.length ? list.map((c) => ({ code: c.code, title: c.title })) : null;
+  const list = v.filter(
+    (c): c is CareerCard =>
+      isObject(c) &&
+      isString(c.code) &&
+      CODE.test(c.code) &&
+      isString(c.title) &&
+      (c.summary === null || isString(c.summary)) &&
+      Array.isArray(c.details) &&
+      c.details.every(isLabelled)
+  );
+  // Copy only the known fields, so nothing unexpected reaches the screen.
+  return list.length === v.length
+    ? list.map((c) => ({
+        code: c.code,
+        title: c.title,
+        summary: c.summary,
+        details: c.details.map((d) => ({ label: d.label, text: d.text })),
+      }))
+    : null;
+}
+
+function sections(v: unknown): Section[] | null {
+  if (!Array.isArray(v) || v.length === 0) return null;
+  const list = v.filter(
+    (s): s is Section => isObject(s) && isString(s.title) && Array.isArray(s.items) && s.items.length > 0 && s.items.every(isString)
+  );
+  return list.length === v.length ? list.map((s) => ({ title: s.title, items: [...s.items] })) : null;
 }
 
 /** One event from its name and JSON data, or null if it isn't one we know. */
@@ -66,7 +93,11 @@ export function toEvent(type: string, data: unknown): ChatEvent | null {
       const list = sources(data.sources);
       return list ? { type, sources: list } : null;
     }
-    case "pick": {
+    case "sections": {
+      const list = sections(data.sections);
+      return list ? { type, sections: list } : null;
+    }
+    case "cards": {
       // The answers go back to the server unchanged, and the server checks them again (chat-request.ts).
       const list = careers(data.careers);
       const answers = data.answers === null || isObject(data.answers) ? (data.answers as FitAnswers | null) : undefined;

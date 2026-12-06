@@ -4,7 +4,8 @@ import { parseRoute, routeUserMessage, ROUTE_SCHEMA } from "./prompts/route.ts";
 import { experienceRecord, experienceUserMessage } from "./prompts/experience.ts";
 import { experienceSafeSummary } from "./safe-summary.ts";
 import { checkLine, CLAIMS_USER_SKILL, createLineGuard, factsFrom } from "./grounding.ts";
-import { experienceNextSteps, exploreNextSteps, notFound, pickForPlan, whichOne } from "./next-steps.ts";
+import { experienceNextSteps, exploreNextSteps, notFound, whichOne } from "./next-steps.ts";
+import { cardsEvent, relatedCards } from "./cards.ts";
 import { experienceSources } from "./sources.ts";
 import type { CareerProfile, RelatedCareer, SearchHit } from "../data/retrieval.ts";
 
@@ -85,24 +86,38 @@ test("experience safe summary passes the grounding check", () => {
   const sent = [...guard.push(summary), ...guard.end()].join("");
   assert.equal(guard.failure, null);
   assert.equal(sent, summary);
-  assert.match(summary, /skills to build: Writing, Persuasion, Negotiation\./);
+  // The cards carry each career's skills now (ADR-0017); the summary only introduces them.
+  assert.match(summary, /here are 2 careers related to Tellers \(43-3071\.00\), straight from my records\./);
+  assert.match(summary, /Each card shows the skills that carry over and the skills to build\./);
+});
+
+test("related-career cards (D3): shared count, skills that carry over, skills to build", () => {
+  const [clerks, cashiers] = relatedCards(related, "Tellers");
+  assert.deepEqual(clerks, {
+    code: "43-4141.00",
+    title: "New Accounts Clerks",
+    summary: null,
+    details: [
+      { label: "Shared", text: "6 of its 8 important skills and knowledge areas are also typical for Tellers." },
+      { label: "Skills that carry over", text: "Active Listening, Speaking." },
+      { label: "Skills to build", text: "Writing, Persuasion, Negotiation." },
+    ],
+  });
+  assert.deepEqual(cashiers.details.at(-1), { label: "Skills to build", text: "None listed." });
 });
 
 test("sources and next steps are built from the records", () => {
   assert.deepEqual(experienceSources(teller, related).map((s) => s.label), [
     "Tellers (43-3071.00)", "New Accounts Clerks (43-4141.00)", "Cashiers (41-2011.00)",
   ]);
-  const steps = experienceNextSteps(related);
-  assert.deepEqual(steps[0], { label: "Tell me more: New Accounts Clerks", request: { journey: "explore", code: "43-4141.00", question: null } });
-  assert.ok(!steps.some((s) => s.label === "Build my plan"), "the plan is built from the tick boxes (ADR-0016)");
-  assert.equal(steps.at(-1)?.start, "experience");
-  // The tick boxes carry the user's past job, so the plan can compare skills with it.
-  assert.deepEqual(pickForPlan(related, null, "43-3071.00"), {
-    type: "pick",
-    careers: [{ code: "43-4141.00", title: "New Accounts Clerks" }, { code: "41-2011.00", title: "Cashiers" }],
-    answers: null,
-    past_code: "43-3071.00",
-  });
+  // "Tell me more" and the plan tick boxes are on the cards (ADR-0016, ADR-0017).
+  assert.deepEqual(experienceNextSteps(), [{ label: "Try a different job", start: "experience" }]);
+  // The cards carry the user's past job, so the plan can compare skills with it.
+  const cards = cardsEvent(relatedCards(related, "Tellers"), null, "43-3071.00");
+  assert.ok(cards.type === "cards");
+  assert.deepEqual(cards.careers.map((c) => c.code), ["43-4141.00", "41-2011.00"]);
+  assert.equal(cards.answers, null);
+  assert.equal(cards.past_code, "43-3071.00");
 
   const alt: SearchHit = { onet_soc_code: "39-9011.00", title: "Childcare Workers", job_zone: 2, score: 3, matched_on: "title", matched_text: "" };
   const explore = exploreNextSteps("25-2011.00", [alt]);

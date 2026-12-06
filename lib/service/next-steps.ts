@@ -1,9 +1,8 @@
 // The tappable follow-ups and choices that end each turn (UC rule 1: the app leads).
 // Built by code, never by the model. Pure, so it can be unit-tested with `node --test`.
 
-import type { RelatedCareer, SearchHit } from "../data/retrieval.ts";
+import type { SearchHit } from "../data/retrieval.ts";
 import type { ChatEvent, Option } from "./events.ts";
-import type { FitAnswers } from "./fit.ts";
 
 const explore = (code: string, question: string | null = null): Option["request"] => ({ journey: "explore", code, question });
 
@@ -21,18 +20,6 @@ export const planFor = (codes: string[], pastCode: string | null = null): Option
   request: { journey: "plan", codes: codes.slice(0, 3), answers: null, past_code: pastCode },
 });
 
-/**
- * UC-4 (ADR-0016, Preeti's choice): a list of careers gets tick boxes, so the user picks the
- * 1-3 careers for their plan instead of always getting the top 3.
- */
-export function pickForPlan(
-  careers: { onet_soc_code: string; title: string }[],
-  answers: FitAnswers | null,
-  pastCode: string | null
-): ChatEvent {
-  return { type: "pick", careers: careers.map((c) => ({ code: c.onet_soc_code, title: c.title })), answers, past_code: pastCode };
-}
-
 /** UC-2: after an answer about one career. `alternatives` are close search matches ("Did you mean...?"). */
 export function exploreNextSteps(code: string, alternatives: SearchHit[] = []): Option[] {
   const steps: Option[] = [
@@ -45,12 +32,9 @@ export function exploreNextSteps(code: string, alternatives: SearchHit[] = []): 
   return steps;
 }
 
-/** UC-3: tell me more about the top related careers, or another job. The plan is built from the tick boxes (pickForPlan). */
-export function experienceNextSteps(related: RelatedCareer[]): Option[] {
-  return [
-    ...related.slice(0, 2).map((r) => ({ label: `Tell me more: ${r.title}`, request: explore(r.onet_soc_code) })),
-    { label: "Try a different job", start: "experience" as const },
-  ];
+/** UC-3: "Tell me more" and the "Build my plan" tick box are on each career card (ADR-0017); here, another job. */
+export function experienceNextSteps(): Option[] {
+  return [{ label: "Try a different job", start: "experience" }];
 }
 
 /** "Which one did you mean?" when several careers match closely (Preeti's choice: ask only when close). */

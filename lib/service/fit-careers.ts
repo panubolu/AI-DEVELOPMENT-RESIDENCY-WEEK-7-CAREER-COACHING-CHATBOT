@@ -1,22 +1,14 @@
 import "server-only";
-import { matchInterests } from "../data/retrieval";
+import { careerProfiles, matchInterests } from "../data/retrieval";
+import { cardsEvent, fitCards } from "./cards";
 import type { ChatEvent } from "./events";
-import { pickForPlan } from "./next-steps";
-import {
-  answersOnly,
-  askActivities,
-  chosenInterests,
-  fitNextSteps,
-  goodMatches,
-  matchInput,
-  noFitEvents,
-  shortlistText,
-  type FitAnswers,
-} from "./fit";
-import { onetSource } from "./sources";
+import { answersOnly, askActivities, chosenInterests, fitNextSteps, goodMatches, matchInput, noFitEvents, shortlistIntro, SHORTLIST_SIZE, type FitAnswers } from "./fit";
+import { fitSources } from "./sources";
 
 // Transaction Script for "Find careers that fit me" (UC-1, ADR-0007, ADR-0011).
-// One database query and no model call: the shortlist is written by code (Preeti's choice).
+// No model call: the shortlist is written by code (Preeti's choice) and shown as cards (D3, ADR-0017).
+// Two queries, one after the other: the match, then the records of the (at most 5) matches in
+// one query, for pay with its source and year. Never one query per career.
 
 export async function* fitCareers(a: FitAnswers): AsyncGenerator<ChatEvent> {
   if (chosenInterests(a).length === 0) {
@@ -31,10 +23,11 @@ export async function* fitCareers(a: FitAnswers): AsyncGenerator<ChatEvent> {
     yield* noFitEvents(a);
     return;
   }
+  const profiles = await careerProfiles(matches.map((m) => m.onet_soc_code), SHORTLIST_SIZE);
 
-  yield { type: "text", delta: shortlistText(matches, a) };
-  yield { type: "sources", sources: matches.map((m) => onetSource(m.title, m.onet_soc_code)) };
-  yield pickForPlan(matches, answersOnly(a), null);
-  yield { type: "next_steps", options: fitNextSteps(matches) };
+  yield { type: "text", delta: shortlistIntro(matches, a) };
+  yield cardsEvent(fitCards(matches, profiles, a), answersOnly(a), null);
+  yield { type: "sources", sources: fitSources(matches, profiles) };
+  yield { type: "next_steps", options: fitNextSteps() };
   yield { type: "done" };
 }
