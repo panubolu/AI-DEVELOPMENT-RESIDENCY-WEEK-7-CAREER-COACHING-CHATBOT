@@ -4,7 +4,7 @@ import { parseRoute, routeUserMessage, ROUTE_SCHEMA } from "./prompts/route.ts";
 import { experienceRecord, experienceUserMessage } from "./prompts/experience.ts";
 import { experienceSafeSummary } from "./safe-summary.ts";
 import { checkLine, CLAIMS_USER_SKILL, createLineGuard, factsFrom } from "./grounding.ts";
-import { experienceNextSteps, exploreNextSteps, notFound, whichOne } from "./next-steps.ts";
+import { experienceNextSteps, exploreNextSteps, notFound, pickForPlan, whichOne } from "./next-steps.ts";
 import { experienceSources } from "./sources.ts";
 import type { CareerProfile, RelatedCareer, SearchHit } from "../data/retrieval.ts";
 
@@ -92,12 +92,17 @@ test("sources and next steps are built from the records", () => {
   assert.deepEqual(experienceSources(teller, related).map((s) => s.label), [
     "Tellers (43-3071.00)", "New Accounts Clerks (43-4141.00)", "Cashiers (41-2011.00)",
   ]);
-  const steps = experienceNextSteps(related, "43-3071.00");
+  const steps = experienceNextSteps(related);
   assert.deepEqual(steps[0], { label: "Tell me more: New Accounts Clerks", request: { journey: "explore", code: "43-4141.00", question: null } });
-  assert.deepEqual(steps[2].request, { journey: "plan", codes: ["43-4141.00", "41-2011.00"], answers: null, past_code: "43-3071.00" });
+  assert.ok(!steps.some((s) => s.label === "Build my plan"), "the plan is built from the tick boxes (ADR-0016)");
   assert.equal(steps.at(-1)?.start, "experience");
-  // "Careers like this" isn't the user's job, so the plan doesn't treat it as one.
-  assert.deepEqual(experienceNextSteps(related, null)[2].request, { journey: "plan", codes: ["43-4141.00", "41-2011.00"], answers: null, past_code: null });
+  // The tick boxes carry the user's past job, so the plan can compare skills with it.
+  assert.deepEqual(pickForPlan(related, null, "43-3071.00"), {
+    type: "pick",
+    careers: [{ code: "43-4141.00", title: "New Accounts Clerks" }, { code: "41-2011.00", title: "Cashiers" }],
+    answers: null,
+    past_code: "43-3071.00",
+  });
 
   const alt: SearchHit = { onet_soc_code: "39-9011.00", title: "Childcare Workers", job_zone: 2, score: 3, matched_on: "title", matched_text: "" };
   const explore = exploreNextSteps("25-2011.00", [alt]);

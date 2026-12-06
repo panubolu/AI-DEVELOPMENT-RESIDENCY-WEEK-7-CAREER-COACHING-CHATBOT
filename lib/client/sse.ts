@@ -4,7 +4,8 @@
 // The stream comes from our own server, but it is still checked: only known event types with
 // the expected field types are passed on, so a broken or unexpected frame can never reach the screen.
 
-import type { ChatEvent, Option, Source } from "../service/events.ts";
+import type { ChatEvent, Option, PickCareer, Source } from "../service/events.ts";
+import type { FitAnswers } from "../service/fit.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isString = (v: unknown): v is string => typeof v === "string";
@@ -34,6 +35,14 @@ function sources(v: unknown): Source[] | null {
   return list.length === v.length ? list : null;
 }
 
+const CODE = /^\d{2}-\d{4}\.\d{2}$/;
+
+function careers(v: unknown): PickCareer[] | null {
+  if (!Array.isArray(v) || v.length === 0) return null;
+  const list = v.filter((c): c is PickCareer => isObject(c) && isString(c.code) && CODE.test(c.code) && isString(c.title));
+  return list.length === v.length ? list.map((c) => ({ code: c.code, title: c.title })) : null;
+}
+
 /** One event from its name and JSON data, or null if it isn't one we know. */
 export function toEvent(type: string, data: unknown): ChatEvent | null {
   if (!isObject(data)) return null;
@@ -56,6 +65,13 @@ export function toEvent(type: string, data: unknown): ChatEvent | null {
     case "sources": {
       const list = sources(data.sources);
       return list ? { type, sources: list } : null;
+    }
+    case "pick": {
+      // The answers go back to the server unchanged, and the server checks them again (chat-request.ts).
+      const list = careers(data.careers);
+      const answers = data.answers === null || isObject(data.answers) ? (data.answers as FitAnswers | null) : undefined;
+      const past = data.past_code === null || (isString(data.past_code) && CODE.test(data.past_code)) ? data.past_code : undefined;
+      return list && answers !== undefined && past !== undefined ? { type, careers: list, answers, past_code: past } : null;
     }
     case "done":
       return { type };

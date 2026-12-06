@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseChatRequest } from "./chat-request.ts";
+import { pickForPlan } from "./next-steps.ts";
 import {
+  answersOnly,
   askActivities,
   chosenInterests,
   fitNextSteps,
@@ -187,10 +189,19 @@ test("weak matches are left out (UC-1: if nothing matches well, say so)", () => 
 
 test("every button the fit journey sends is a valid request", () => {
   // Found in live testing: the journey gets the whole request, journey field included.
-  const steps = fitNextSteps([tutors, preschool], parseChatRequest({ journey: "fit", ...answers }) as FitAnswers);
-  assert.deepEqual(steps.map((s) => s.label), ["Tell me more: Tutors", "Tell me more: Preschool Teachers, Except Special Education", "Build my plan", "Change my answers"]);
-  const plan = parseChatRequest(steps[2].request);
-  assert.deepEqual(plan, { journey: "plan", codes: ["25-3041.00", "25-2011.00"], answers, past_code: null });
+  const steps = fitNextSteps([tutors, preschool]);
+  assert.deepEqual(steps.map((s) => s.label), ["Tell me more: Tutors", "Tell me more: Preschool Teachers, Except Special Education", "Change my answers"]);
+
+  // ADR-0016: the shortlist gets tick boxes; the browser sends the ticked codes with the answers.
+  const fitted = parseChatRequest({ journey: "fit", ...answers }) as FitAnswers;
+  const pick = pickForPlan([tutors, preschool], answersOnly(fitted), null);
+  assert.ok(pick.type === "pick");
+  assert.deepEqual(pick.careers, [
+    { code: "25-3041.00", title: "Tutors" },
+    { code: "25-2011.00", title: "Preschool Teachers, Except Special Education" },
+  ]);
+  const plan = parseChatRequest({ journey: "plan", codes: [pick.careers[1].code], answers: pick.answers, past_code: pick.past_code });
+  assert.deepEqual(plan, { journey: "plan", codes: ["25-2011.00"], answers, past_code: null });
 
   const ask = askActivities({ ...NO_ANSWERS, schooling: "bachelors" });
   assert.ok(ask.type === "choices" && ask.options.length === 6);

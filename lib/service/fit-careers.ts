@@ -1,7 +1,9 @@
 import "server-only";
 import { matchInterests } from "../data/retrieval";
 import type { ChatEvent } from "./events";
+import { pickForPlan } from "./next-steps";
 import {
+  answersOnly,
   askActivities,
   chosenInterests,
   fitNextSteps,
@@ -32,6 +34,7 @@ export async function* fitCareers(a: FitAnswers): AsyncGenerator<ChatEvent> {
 
   yield { type: "text", delta: shortlistText(matches, a) };
   yield { type: "sources", sources: matches.map((m) => onetSource(m.title, m.onet_soc_code)) };
-  yield { type: "next_steps", options: fitNextSteps(matches, a) };
+  yield pickForPlan(matches, answersOnly(a), null);
+  yield { type: "next_steps", options: fitNextSteps(matches) };
   yield { type: "done" };
 }

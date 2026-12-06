@@ -9,7 +9,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { BotTurn } from "@/lib/client/chat-state";
 import type { Option } from "@/lib/service/events";
+import { tidyAnswer } from "@/lib/client/answer-text";
 import { AnswerText } from "./AnswerText";
+import { PlanPicker } from "./PlanPicker";
 
 // One answer from the app: progress, the checked text, data notices, sources (UC-7),
 // and the next steps or choices (E1). Only the latest answer has buttons.
@@ -21,6 +23,7 @@ type Props = {
   onRetry: () => void;
   onCopy: () => void;
   onPrint: () => void;
+  onBuild: (ticked: string[]) => void;
 };
 
 function Options({ label, options, onOption }: { label: string; options: Option[]; onOption: (o: Option) => void }) {
@@ -35,7 +38,7 @@ function Options({ label, options, onOption }: { label: string; options: Option[
   );
 }
 
-export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint }: Props) {
+export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint, onBuild }: Props) {
   const working = turn.phase === "working";
   const isPlan = turn.request.journey === "plan" && turn.phase === "done" && turn.text.length > 0;
 
@@ -45,11 +48,11 @@ export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint }: 
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", color: "text.secondary" }} className="no-print">
           <CircularProgress size={20} aria-hidden="true" />
           {/* Shown right away, before the server's first status (NFR-F1: progress within 1 second). */}
-          <Typography variant="body2">{turn.status ?? "Working on itâ€¦"}</Typography>
+          <Typography variant="body2">{turn.status ?? "Working on it…"}</Typography>
         </Stack>
       )}
 
-      {turn.text && <AnswerText text={turn.text} />}
+      {turn.text && <AnswerText text={tidyAnswer(turn.text, turn.sources.length > 0)} />}
 
       {turn.notices.map((n, i) => (
         <Alert key={i} severity="info" variant="outlined">
@@ -69,7 +72,7 @@ export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint }: 
                 {s.url ? (
                   <Link href={s.url} target="_blank" rel="noopener noreferrer">
                     {s.label}
-                    <span className="visually-hidden"> (O*NET OnLine, opens in a new tab)</span>
+                    <span className="visually-hidden"> (opens in a new tab)</span>
                   </Link>
                 ) : (
                   s.label
@@ -118,6 +121,12 @@ export function BotAnswer({ turn, active, onOption, onRetry, onCopy, onPrint }: 
         </Box>
       )}
       {!active && turn.choices && <Typography variant="body1">{turn.choices.question}</Typography>}
+
+      {active && turn.pick && turn.phase === "done" && (
+        <Box className="no-print">
+          <PlanPicker id={turn.id} pick={turn.pick} onBuild={onBuild} />
+        </Box>
+      )}
 
       {active && turn.nextSteps.length > 0 && (
         <Box className="no-print">

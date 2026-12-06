@@ -9,7 +9,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { plainText } from "@/lib/client/answer-text";
+import { plainText, tidyAnswer } from "@/lib/client/answer-text";
 import { canRetry, chatErrorMessage, CONNECTION_LOST_MESSAGE } from "@/lib/client/chat-errors";
 import {
   applyEvent,
@@ -18,6 +18,8 @@ import {
   failTurn,
   finishedMessage,
   JOB_QUESTIONS,
+  planLabel,
+  planRequest,
   stopTurn,
   type BotTurn,
   type Start,
@@ -188,9 +190,19 @@ export function Chat() {
     setTimeout(() => inputRef.current?.focus(), 0);
   }
 
+  /** "Build my plan" with the ticked careers (ADR-0016). */
+  function build(t: BotTurn, ticked: string[]) {
+    if (!t.pick) return;
+    setFit(null);
+    setJobFor(null);
+    void send(planRequest(t.pick, ticked), planLabel(t.pick, ticked), true);
+  }
+
   async function copy(t: BotTurn) {
-    const sources = t.sources.map((s) => `- ${s.publisher}: ${s.label}${s.url ? ` ${s.url}` : ""}${s.note ? ` ${s.note}` : ""}`);
-    const text = [plainText(t.text), "", "Sources:", ...sources].join("\n");
+    // One source list: the app's, with links (the model's short list is dropped by tidyAnswer).
+    const sources = t.sources.map((s) => `- ${s.publisher}: ${s.label}${s.note ? ` ${s.note}` : ""}${s.url ? ` ${s.url}` : ""}`);
+    const answer = plainText(tidyAnswer(t.text, sources.length > 0));
+    const text = sources.length ? [answer, "", "Sources:", ...sources].join("\n") : answer;
     try {
       await navigator.clipboard.writeText(text);
       setToast({ message: "Plan copied." });
@@ -219,7 +231,9 @@ export function Chat() {
 
   return (
     <>
-      <Container component="main" maxWidth="md" sx={{ flex: 1, py: { xs: 3, sm: 4 } }}>
+      {/* Not stretched to the window height: the message box follows the content straight away,
+          with no empty band above it (Preeti's feedback on the live site, 2026-12-06). */}
+      <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 4 } }}>
         {opening ? (
           <Box component="section" aria-labelledby="welcome">
             <Typography id="welcome" variant="h1" sx={{ mb: 1 }}>
@@ -294,6 +308,7 @@ export function Chat() {
                         onRetry={() => void send(t.request, null, true)}
                         onCopy={() => void copy(t)}
                         onPrint={() => print(t)}
+                        onBuild={(ticked) => build(t, ticked)}
                       />
                     )}
                   </Paper>

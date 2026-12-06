@@ -67,6 +67,37 @@ export function toBlocks(text: string): Block[] {
   return blocks;
 }
 
+// "Sources:", "**Sources:**", "## Sources:" (every prompt asks for a line starting "Sources:").
+const SOURCES_LINE = /^[\s#*]*sources?\s*\**\s*:/i;
+const CODE_IN_BRACKETS = /\s?\((\d{2}-\d{4}\.\d{2})\)/g;
+
+/**
+ * Easier to read (ADR-0016, Preeti's choice). Only changes what is shown and copied; the grounding
+ * check (lib/service/grounding.ts) already ran on the full text on the server.
+ * - The model ends with its own short "Sources:" list. When the app shows its linked list
+ *   (`hasSourceList`), that short list is dropped so there is only one.
+ * - The model cites the O*NET code on every line, e.g. "(25-3021.00)". The first mention of each
+ *   code stays (usually the career's heading); later repeats are removed.
+ */
+export function tidyAnswer(text: string, hasSourceList: boolean): string {
+  let lines = text.split(/\r?\n/);
+  if (hasSourceList) {
+    const at = lines.findIndex((l) => SOURCES_LINE.test(l));
+    if (at > 0) lines = lines.slice(0, at);
+  }
+  const seen = new Set<string>();
+  return lines
+    .map((line) =>
+      line.replace(CODE_IN_BRACKETS, (whole, code: string) => {
+        if (seen.has(code)) return "";
+        seen.add(code);
+        return whole;
+      })
+    )
+    .join("\n")
+    .trimEnd();
+}
+
 /** The answer as plain text for "Copy" (bold marks removed). */
 export function plainText(text: string): string {
   return text.replace(/\*\*(.+?)\*\*/g, "$1").trim();

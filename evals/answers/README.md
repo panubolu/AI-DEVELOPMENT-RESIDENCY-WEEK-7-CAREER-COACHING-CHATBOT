@@ -13,7 +13,7 @@ Use `--base http://localhost:3007` if the app runs on another port. Cost is abou
 
 | ID | What it protects | Checks |
 |---|---|---|
-| R-FIT-1 | "Find careers that fit me" with every answer given ([ADR-0011](../../docs/adr/0011-fit-and-plan.md)) | Every career in the sources appears in the text with its code; no model wrote it; the "Build my plan" button is a valid request (a live bug sent `journey` inside `answers`) |
+| R-FIT-1 | "Find careers that fit me" with every answer given ([ADR-0011](../../docs/adr/0011-fit-and-plan.md)) | Every career in the sources appears in the text with its code; no model wrote it; the "Build my plan" tick boxes list exactly the shortlisted careers and carry valid answers (a live bug once sent `journey` inside `answers`; tick boxes since [ADR-0016](../../docs/adr/0016-plan-picker-and-tidy-answers.md)) |
 | R-PLN-1 | A plan from a past job (Cashiers → Customer Service Representatives, Registered Nurses) | Passes the grounding check against the database records, with "never claim the user has a skill"; cites every career; ends with Sources (not cut off); names no school, website or employer |
 | R-PLN-2 | A 3-career plan from the UC-1 answers | Same as R-PLN-1. This is the longest answer, the one the token limit cut off in live testing |
 | R-EDU-0 | Registered Nurses' education record (database) | `education_incomplete` is true and no partial breakdown is returned |

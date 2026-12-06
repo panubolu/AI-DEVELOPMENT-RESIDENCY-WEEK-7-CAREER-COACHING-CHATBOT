@@ -130,7 +130,7 @@ function notInData(r, topic) {
 
 // ---------------------------------------------------------------- B3 part 2: fit and plan
 // R-FIT: the shortlist is written by code from the records (no model), so it must list
-// every career with its code, and its "Build my plan" button must be a valid request.
+// every career with its code, and offer exactly those careers as "Build my plan" tick boxes.
 const FIT_ANSWERS = { work_with: "people", setting: "indoors", interests: ["Social"], schooling: "one_to_two_years", avoid: ["angry_people", "hazards"] };
 function checkShortlist(r) {
   const problems = basicTurn(r);
@@ -141,9 +141,14 @@ function checkShortlist(r) {
     if (!code || !r.text.includes(`(${code})`)) problems.push(`career without its code in the text: ${s.label}`);
   }
   if (r.events.some((e) => e.type === "status" && /Writing/.test(e.data.message))) problems.push("a model wrote the shortlist");
-  const plan = r.events.find((e) => e.type === "next_steps")?.data.options.find((o) => o.label === "Build my plan")?.request;
-  if (!plan) problems.push("no Build my plan button");
-  else if (plan.answers && "journey" in plan.answers) problems.push("plan button carries a journey inside answers (400)");
+  // ADR-0016: "Build my plan" is a tick-box list (the "pick" event) of the shortlisted careers.
+  const pick = r.events.find((e) => e.type === "pick")?.data;
+  if (!pick) problems.push("no Build my plan tick boxes");
+  else {
+    const listed = sources.map((s) => s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1]);
+    if (pick.careers.map((c) => c.code).join() !== listed.join()) problems.push("tick boxes don't match the shortlist");
+    if (pick.answers && "journey" in pick.answers) problems.push("tick boxes carry a journey inside answers (400)");
+  }
   return problems;
 }
 

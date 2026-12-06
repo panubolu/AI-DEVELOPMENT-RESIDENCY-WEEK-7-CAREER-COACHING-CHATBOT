@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodeEvent, type ChatEvent } from "../service/events.ts";
-import { inline, plainText, toBlocks } from "./answer-text.ts";
-import { applyEvent, botTurn, endTurn, finishedMessage, stopTurn } from "./chat-state.ts";
+import { inline, plainText, tidyAnswer, toBlocks } from "./answer-text.ts";
+import { applyEvent, botTurn, endTurn, finishedMessage, pickProblem, planLabel, planRequest, stopTurn } from "./chat-state.ts";
 import { CONNECTION_LOST_MESSAGE } from "./chat-errors.ts";
 import { answerFit, answerLabel, FIT_QUESTIONS, startFit, type FitProgress } from "./fit-questions.ts";
 import { parseFrame, readEvents, toEvent } from "./sse.ts";
@@ -166,4 +166,83 @@ test("screen readers hear a short message when the answer finishes", () => {
   assert.equal(finishedMessage(withSteps), "Answer ready. 2 next steps below.");
   const failed = applyEvent(botTurn(1, req), { type: "error", message: "Career data isn't available right now.", retry: true });
   assert.equal(finishedMessage(failed), "Career data isn't available right now.");
+});
+
+// ---------------------------------------------------------------- plan picker (ADR-0016)
+
+const pickEvent: Extract<ChatEvent, { type: "pick" }> = {
+  type: "pick",
+  careers: [
+    { code: "25-3041.00", title: "Tutors" },
+    { code: "25-2011.00", title: "Preschool Teachers, Except Special Education" },
+    { code: "39-9011.00", title: "Childcare Workers" },
+  ],
+  answers: { work_with: "people", setting: null, interests: ["Social"], schooling: "one_to_two_years", avoid: [] },
+  past_code: null,
+};
+
+test("the pick event survives the stream, and broken ones are dropped", () => {
+  const { type, ...data } = pickEvent;
+  assert.deepEqual(parseFrame(encodeEvent(pickEvent).trim()), pickEvent);
+  assert.equal(toEvent(type, { ...data, careers: [] }), null, "nothing to pick");
+  assert.equal(toEvent(type, { ...data, careers: [{ code: "nurse", title: "Nurse" }] }), null, "not an O*NET code");
+  assert.equal(toEvent(type, { ...data, past_code: "cashier" }), null);
+  assert.equal(toEvent(type, { ...data, answers: "Social" }), null);
+});
+
+test("ticking careers builds a plan request in list order, with the answers", () => {
+  const turn = applyEvent(botTurn(1, { journey: "fit", ...pickEvent.answers! }), pickEvent);
+  assert.ok(turn.pick);
+  const ticked = ["39-9011.00", "25-3041.00"]; // ticked in a different order
+  assert.deepEqual(planRequest(turn.pick, ticked), {
+    journey: "plan", codes: ["25-3041.00", "39-9011.00"], answers: pickEvent.answers, past_code: null,
+  });
+  assert.equal(planLabel(turn.pick, ticked), "Build my plan: Tutors and Childcare Workers");
+  assert.equal(planLabel(turn.pick, ["25-2011.00"]), "Build my plan: Preschool Teachers, Except Special Education");
+  assert.match(finishedMessage({ ...applyEvent(turn, { type: "done" }) }), /Tick up to 3 careers/);
+});
+
+test("a plan needs 1 to 3 careers, with a message that says how to fix it", () => {
+  assert.equal(pickProblem(0), "Tick at least 1 career for your plan.");
+  assert.equal(pickProblem(1), null);
+  assert.equal(pickProblem(3), null);
+  assert.equal(pickProblem(4), "A plan covers up to 3 careers. Untick 1 career to go on.");
+  assert.equal(pickProblem(5), "A plan covers up to 3 careers. Untick 2 careers to go on.");
+});
+
+// ---------------------------------------------------------------- easier-to-read answers (ADR-0016)
+
+const planText = [
+  "**Tutors (25-3041.00)**",
+  "- Why it fits: Matches your interest in helping people. (25-3041.00)",
+  "- Pay: Median annual pay is $40,000 (BLS OEWS, May 2025). (25-3041.00)",
+  "",
+  "**Childcare Workers (39-9011.00)**",
+  "- Skills: Speaking. (39-9011.00)",
+  "",
+  "Sources:",
+  "- Tutors (25-3041.00)",
+  "- Childcare Workers (39-9011.00)",
+].join("\n");
+
+test("each code is shown once, and the model's own Sources list goes when the app shows its list", () => {
+  assert.equal(
+    tidyAnswer(planText, true),
+    [
+      "**Tutors (25-3041.00)**",
+      "- Why it fits: Matches your interest in helping people.",
+      "- Pay: Median annual pay is $40,000 (BLS OEWS, May 2025).",
+      "",
+      "**Childcare Workers (39-9011.00)**",
+      "- Skills: Speaking.",
+    ].join("\n")
+  );
+  // No app list (e.g. a refusal): keep the model's Sources lines.
+  assert.match(tidyAnswer(planText, false), /Sources:\n- Tutors\n- Childcare Workers$/);
+  // "**Sources:**" and "## Sources:" count too; a sentence that merely starts with "Source" does not.
+  assert.equal(tidyAnswer("Pay is $1.\n**Sources:** O*NET", true), "Pay is $1.");
+  assert.equal(tidyAnswer("Pay is $1.\n## Sources:", true), "Pay is $1.");
+  assert.equal(tidyAnswer("Sourcing materials is part of the job.", true), "Sourcing materials is part of the job.");
+  // BLS codes (no ".00") are not O*NET codes and stay.
+  assert.equal(tidyAnswer("Teaching Assistants (25-9040), wider group (25-9040)", true), "Teaching Assistants (25-9040), wider group (25-9040)");
 });
