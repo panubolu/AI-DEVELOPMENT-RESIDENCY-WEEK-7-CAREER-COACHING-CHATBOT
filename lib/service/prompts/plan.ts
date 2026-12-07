@@ -64,8 +64,9 @@ export function nextStepIdeas(p: CareerProfile, cmp: SkillComparison | null): st
   if (toBuild.length) ideas.push(`Build skills in ${toBuild.join(" and ")}.`);
   const zone = zoneOf(p);
   if (zone && p.job_zone?.education) ideas.push(`Look into the training this career needs (${zone}). ${p.job_zone.education}`);
-  if (p.tasks.length) ideas.push(`Learn what the day-to-day work involves, for example: ${p.tasks[0]}`);
-  ideas.push(`Read the full O*NET profile for ${p.title} (${p.onet_soc_code}).`);
+  // A pointer to the tasks, not a task itself: a long O*NET task sentence got copied word for word
+  // into the plan's next steps (Preeti's review, Dec 6, 2026). The source list links to this page.
+  ideas.push(`Read the list of daily tasks on the O*NET page for ${p.title} (${p.onet_soc_code}).`);
   return ideas;
 }
 

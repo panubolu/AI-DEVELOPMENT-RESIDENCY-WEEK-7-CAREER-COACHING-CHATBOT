@@ -36,3 +36,17 @@ After G1, answers were long blocks of text. The fit shortlist (UC-1) and the rel
 - The fit journey makes two database queries instead of one, still one after the other and never one per career.
 - Unit tests cover the cards, the sections, the fit sources and the browser's checks of both events. The answer eval R-FIT-1 checks the cards against the O*NET sources and that a card with pay has a BLS source.
 - Sections are closed when printed. Only plans have a Print button, so this does not affect printing today.
+
+## Follow-up: C3 and G3 (Dec 7, 2026)
+
+Preeti's choices:
+
+| Question | Options | Chosen |
+|---|---|---|
+| A source on each card? | An O*NET link on each card; the list at the bottom only | **An O*NET link on each card** |
+| Plan next steps copied a long O*NET task word for word | Point to the O*NET tasks; ask the AI to reword the task | **Point to the O*NET tasks** |
+| Where the eval write-up goes | `evals/README.md`; a doc in `docs/` | **`evals/README.md`** |
+
+- **Card source:** each card ends with "Source: O*NET page (29-1141.00)". The link's screen-reader name adds the career and "(opens in a new tab)". The address is built only from a valid O*NET-SOC code (`lib/onet.ts`), which the cards and the source list share, so other text can never become a link. The full list stays at the bottom of the answer.
+- **Plan next steps:** the "day-to-day work, for example: <task>" idea and the "Read the full O*NET profile" idea are replaced by one: "Read the list of daily tasks on the O*NET page for <title> (<code>)". The model no longer receives any task sentence for a plan, so it can't copy one. The code-written fallback plan uses the same ideas.
+- **Evals:** new answer cases R-SEC-1, R-TYP-1, R-TYP-2 and R-EXP-1, a source-link check (UC-7) in five cases, and a no-copied-task check in the plan cases. See [evals/README.md](../../evals/README.md).
