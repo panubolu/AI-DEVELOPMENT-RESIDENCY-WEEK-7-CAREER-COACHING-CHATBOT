@@ -7,7 +7,8 @@
 | [`requirements/02-use-cases.md`](requirements/02-use-cases.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | [`requirements/03-scope-backlog-nfrs.md`](requirements/03-scope-backlog-nfrs.md) | Draft (Dec 3, 2026) | Preeti, with Claude |
 | [`requirements/04-decisions-and-assumptions.md`](requirements/04-decisions-and-assumptions.md) | Decided (Dec 3, 2026) | Preeti, with Claude |
-| [`adr/`](adr/) | ADR-0001 to ADR-0008 accepted (ADR-0008: Claude Haiku 5.5) | Preeti, with Claude |
+| [`adr/`](adr/) | ADR-0001 to ADR-0019 accepted | Preeti, with Claude |
+| [`setup/`](setup/) | Deploy, rate-limit and required-checks guides | Preeti, with Claude |
 
 ## Research notes (O*NET, December 3, 2026)
 
