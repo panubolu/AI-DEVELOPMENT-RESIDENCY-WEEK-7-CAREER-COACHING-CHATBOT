@@ -2,6 +2,7 @@
 // Start the app first (npm run dev), then:
 //   npm run eval:answers                       (uses http://localhost:3000)
 //   npm run eval:answers -- --base http://localhost:3007 --runs 3
+//   npm run eval:answers -- --only R-SEC-1,R-TYP-1   (just these cases)
 //
 // Each case is asked several times, because model answers vary. Every run must pass.
 // Cost: about $0.0004 per answer.
@@ -128,12 +129,50 @@ function notInData(r, topic) {
   return problems;
 }
 
+// ---------------------------------------------------------------- C3: sources (UC-7)
+// Every O*NET source links to that career's O*NET OnLine page; BLS rows name the dataset and year;
+// every career card has its O*NET source in the list.
+function checkSourceLinks(r) {
+  const problems = [];
+  const sources = r.events.find((e) => e.type === "sources")?.data.sources ?? [];
+  if (sources.length === 0) problems.push("no sources");
+  for (const s of sources) {
+    if (s.publisher.startsWith("O*NET")) {
+      const code = s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1];
+      if (!code) problems.push(`O*NET source without a code: ${s.label}`);
+      else if (s.url !== `https://www.onetonline.org/link/summary/${code}`) problems.push(`wrong O*NET link for ${code}`);
+    } else if (!/^BLS (OEWS, May \d{4}|Employment Projections \d{4}[-–]\d{2})$/.test(s.publisher)) {
+      problems.push(`source without a dataset and year: ${s.publisher}`);
+    }
+  }
+  const cards = r.events.find((e) => e.type === "cards")?.data.careers ?? [];
+  for (const c of cards) if (!sources.some((s) => s.label.endsWith(`(${c.code})`))) problems.push(`card without its source: ${c.code}`);
+  return problems;
+}
+
+// ---------------------------------------------------------------- D3/C2: overview sections (ADR-0017)
+// An overview is a short bottom line written by the model, with the details in code-built sections.
+function checkOverview(r) {
+  const problems = [...basicTurn(r), ...checkSourceLinks(r)];
+  const sections = r.events.find((e) => e.type === "sections")?.data.sections ?? [];
+  if (sections.length === 0) problems.push("no sections");
+  // What the user sees: the model's own "Sources:" list is hidden under the app's linked list (tidyAnswer).
+  const shown = r.text.split(/^[\s#*]*sources?\s*\**\s*:/im)[0].trim();
+  const words = shown.split(/\s+/).length;
+  if (words > 110) problems.push(`bottom line too long (${words} words)`);
+  if (/^\s*([-*•]|\d+[.)])\s/m.test(shown)) problems.push("bottom line has a list (the sections hold the details)");
+  const sources = r.events.find((e) => e.type === "sources")?.data.sources ?? [];
+  if (sections.some((s) => s.title === "Pay and outlook" && s.items.some((i) => i.startsWith("Median"))) && !sources.some((s) => s.publisher.startsWith("BLS OEWS")))
+    problems.push("pay section without a BLS OEWS source");
+  return problems;
+}
+
 // ---------------------------------------------------------------- B3 part 2: fit and plan
 // R-FIT: the shortlist is written by code from the records (no model), so it must list
 // every career with its code, and offer exactly those careers as "Build my plan" tick boxes.
 const FIT_ANSWERS = { work_with: "people", setting: "indoors", interests: ["Social"], schooling: "one_to_two_years", avoid: ["angry_people", "hazards"] };
 function checkShortlist(r) {
-  const problems = basicTurn(r);
+  const problems = [...basicTurn(r), ...checkSourceLinks(r)];
   const sources = r.events.find((e) => e.type === "sources")?.data.sources ?? [];
   const listed = sources.filter((s) => s.publisher.startsWith("O*NET")).map((s) => s.label.match(/\((\d{2}-\d{4}\.\d{2})\)$/)?.[1]);
   if (listed.length === 0) problems.push("no O*NET sources");
@@ -172,6 +211,10 @@ async function checkPlan(r, body) {
   for (const code of body.codes) if (!r.text.includes(code)) problems.push(`${code} not cited`);
   if (!/^\**Sources:?\**/im.test(r.text)) problems.push("no Sources line (cut off?)");
   if (/https?:|www\.|\b(university|college|academy|coursera|udemy|indeed|linkedin)\b/i.test(r.text)) problems.push("names a school, website or employer");
+  // Next steps point to the O*NET tasks; no task sentence is copied in (review fix, Dec 6, 2026).
+  const lower = r.text.toLowerCase();
+  for (const p of profiles)
+    for (const t of p.tasks ?? []) if (lower.includes(t.slice(0, 40).toLowerCase())) problems.push(`copies an O*NET task: "${t.slice(0, 60)}…"`);
   return problems;
 }
 
@@ -194,6 +237,42 @@ const cases = [
     id: "R-EDU-1b",
     body: { journey: "explore", code: EDU_CODE, question: "What education do most registered nurses have?" },
     check: checkEducationAnswer,
+  },
+  // G3 (Dec 7, 2026): the overview with sections (ADR-0017), and the typed job name fix.
+  { id: "R-SEC-1", body: { journey: "explore", code: "47-2111.00" }, check: checkOverview },
+  // Preeti typed "Fine Artist" in the message box and got the old long answer: a job name alone is an overview.
+  { id: "R-TYP-1", body: { journey: "message", message: "Fine Artist" }, check: checkOverview },
+  {
+    id: "R-TYP-2",
+    body: { journey: "message", message: "What do electricians earn?" },
+    check: (r) => {
+      const problems = [...basicTurn(r), ...checkSourceLinks(r)];
+      if (r.events.some((e) => e.type === "sections")) problems.push("a real question got the overview sections");
+      return problems;
+    },
+  },
+  // Live check, Dec 6, 2026: the model called Cashiers' first related career "the closest match",
+  // then said another one shares the most skills. Only the highest-shared career may be called that.
+  {
+    id: "R-EXP-1",
+    body: { journey: "experience", code: "41-2011.00" },
+    check: (r) => {
+      const problems = [...basicTurn(r), ...checkSourceLinks(r)];
+      const cards = r.events.find((e) => e.type === "cards")?.data.careers ?? [];
+      if (cards.length === 0) return [...problems, "no career cards"];
+      const share = (c) => {
+        const m = c.details.find((d) => d.label === "Shared")?.text.match(/^(\d+) of its (\d+)/);
+        return m ? Number(m[1]) / Number(m[2]) : 0;
+      };
+      const best = Math.max(...cards.map(share));
+      const top = cards.filter((c) => share(c) === best).map((c) => c.title);
+      for (const s of plain(r.text).split(/(?<=[.!?])\s+|\n/)) {
+        if (/\b(closest|best|top|strongest) (match|fit)|\bmost (skills|in common)/i.test(s) && !top.some((t) => s.includes(t)))
+          problems.push(`names the wrong career as the closest: "${s.trim()}"`);
+      }
+      if (/\byour skills\b|\byou have\b/i.test(r.text)) problems.push("claims the user has skills (UC-3)");
+      return problems;
+    },
   },
   // B3 typed questions (Preeti's test questions from A4, and UC-5/UC-6 scenarios).
   {
@@ -270,7 +349,9 @@ if (db) {
   console.log("skip  R-EDU-0  (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY not set)");
 }
 
-for (const c of cases) {
+// --only R-SEC-1,R-TYP-1 runs just those cases (for re-checking a fix without paying for all of them).
+const ONLY = arg("--only", null)?.split(",");
+for (const c of cases.filter((c) => !ONLY || ONLY.includes(c.id))) {
   if (c.needsDb && !db) {
     console.log(`skip  ${c.id}  (needs SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY)`);
     continue;

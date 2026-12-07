@@ -4,9 +4,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { pickProblem, type Cards } from "@/lib/client/chat-state";
+import { onetUrl } from "@/lib/onet";
 import type { CareerCard } from "@/lib/service/events";
 import { PLAN_MAX_CAREERS } from "@/lib/service/events";
 
@@ -27,6 +29,7 @@ type Props = {
 };
 
 function Card({ career, children }: { career: CareerCard; children?: ReactNode }) {
+  const url = onetUrl(career.code);
   return (
     <Box
       component="li"
@@ -49,6 +52,16 @@ function Card({ career, children }: { career: CareerCard; children?: ReactNode }
             </Box>
           ))}
         </Box>
+      )}
+      {url && (
+        // C3 (Preeti's choice): the card's source sits with its facts, as well as in the list below.
+        <Typography variant="body2" sx={{ mt: 0.5 }}>
+          Source:{" "}
+          <Link href={url} target="_blank" rel="noopener noreferrer">
+            O*NET page<span className="visually-hidden"> for {career.title}</span> ({career.code})
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </Link>
+        </Typography>
       )}
       {children}
     </Box>

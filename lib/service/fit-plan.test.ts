@@ -309,6 +309,14 @@ test("plan: why it fits comes from the answers or the past job, never from the m
   assert.deepEqual(planCareers([nurse], [], null, null)[0].whyItFits, ["You picked this career to look into."]);
 });
 
+test("plan next steps point to the O*NET tasks instead of copying one (review fix, Dec 6, 2026)", () => {
+  const withTask = { ...nurse, tasks: ["Direct and coordinate workers involved in drawing and cutting patterns."] };
+  const ideas = planCareers([withTask], [], null, null)[0].nextStepIdeas;
+  assert.equal(ideas.at(-1), "Read the list of daily tasks on the O*NET page for Registered Nurses (29-1141.00).");
+  // No task sentence anywhere in what the model is given, so it can't copy one.
+  assert.doesNotMatch(JSON.stringify(planRecord(planCareers([withTask], [], null, null), null)), /drawing and cutting/);
+});
+
 test("plan record: skills belong to the past job, no education breakdown, no typed text", () => {
   const careers = planCareers([nurse], [cmp], null, cashier);
   const record = planRecord(careers, cashier);

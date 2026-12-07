@@ -3,6 +3,7 @@
 // Pure: only a type import, so it can be unit-tested with `node --test`.
 
 import type { CareerProfile, RelatedCareer } from "../data/retrieval.ts";
+import { onetUrl } from "../onet.ts";
 import type { ChatEvent, Source } from "./events.ts";
 import { EDUCATION_INCOMPLETE_MESSAGE } from "./prompts/explore.ts";
 
@@ -14,7 +15,7 @@ export function careerNotices(p: CareerProfile): ChatEvent[] {
 export const onetSource = (title: string, code: string): Source => ({
   publisher: "O*NET 31.0",
   label: `${title} (${code})`,
-  url: `https://www.onetonline.org/link/summary/${code}`,
+  url: onetUrl(code) ?? undefined,
 });
 
 // The BLS data tables the pay and outlook figures come from. Stable dataset pages, not one page
