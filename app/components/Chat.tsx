@@ -76,7 +76,11 @@ export function Chat() {
   // Stop any answer still streaming if the page goes away.
   useEffect(() => () => abort.current?.abort(), []);
 
-  const add = (...more: Turn[]) => setTurns((now) => [...now, ...more]);
+  // A new chat makes "Undo" after Start over stale, so its message goes away (F4).
+  const add = (...more: Turn[]) => {
+    setToast((now) => (now?.undo ? null : now));
+    setTurns((now) => [...now, ...more]);
+  };
   const id = () => nextId.current++;
 
   async function send(request: ChatRequest, userText: string | null, focus: boolean) {
@@ -187,6 +191,12 @@ export function Chat() {
     setJobFor(null);
     setInput("");
     setToast({ message: "Chat cleared.", undo: before });
+    setTimeout(() => inputRef.current?.focus(), 0);
+  }
+
+  /** Closes the message; its buttons disappear, so focus goes back to the message box (WCAG 2.4.3). */
+  function closeToast() {
+    setToast(null);
     setTimeout(() => inputRef.current?.focus(), 0);
   }
 
@@ -324,8 +334,10 @@ export function Chat() {
         {live}
       </div>
 
+      {/* Named, so screen readers list it as a landmark they can jump to (axe "region", F4). */}
       <Box
         component="form"
+        aria-label="Send a message"
         onSubmit={submit}
         className="no-print"
         sx={{ position: "sticky", bottom: 0, zIndex: 1, bgcolor: "background.paper", borderTop: 1, borderColor: "divider" }}
@@ -359,25 +371,32 @@ export function Chat() {
       <Snackbar
         open={toast !== null}
         onClose={(_, reason) => reason !== "clickaway" && setToast(null)}
-        autoHideDuration={toast?.undo ? 10000 : 4000}
+        // Undo has no time limit (WCAG 2.2.1): it stays until Undo, Dismiss, Escape or the next
+        // message. Status-only messages ("Plan copied.") still close by themselves.
+        autoHideDuration={toast?.undo ? null : 4000}
         // At the top, so it never covers the message box at the bottom.
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
         message={toast?.message}
         action={
           toast?.undo ? (
-            <Button
-              color="inherit"
-              onClick={() => {
-                if (toast.undo) {
-                  setTurns(toast.undo.turns);
-                  setFit(toast.undo.fit);
-                  setJobFor(toast.undo.jobFor);
-                }
-                setToast(null);
-              }}
-            >
-              Undo
-            </Button>
+            <>
+              <Button
+                color="inherit"
+                onClick={() => {
+                  if (toast.undo) {
+                    setTurns(toast.undo.turns);
+                    setFit(toast.undo.fit);
+                    setJobFor(toast.undo.jobFor);
+                  }
+                  closeToast();
+                }}
+              >
+                Undo
+              </Button>
+              <Button color="inherit" onClick={closeToast}>
+                Dismiss
+              </Button>
+            </>
           ) : undefined
         }
       />

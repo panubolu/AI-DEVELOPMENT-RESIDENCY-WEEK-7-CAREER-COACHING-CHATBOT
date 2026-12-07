@@ -44,3 +44,12 @@ Epic B finished the `/api/chat` service. The browser now needs one page: an open
   - a "Back" button inside the fit questions ("Change my answers" restarts them)
   - security headers such as Content-Security-Policy (deploy, G1)
 - Copy uses the browser clipboard. It was blocked inside the desktop app's preview browser, where the fallback message showed, so it still needs a check in a normal browser.
+
+## Follow-up: F4 accessibility fixes (Dec 7, 2026)
+
+An axe 4.14 check (WCAG 2.2 AA + best practice) and a keyboard pass on the cards and sections found two things. Preeti chose to fix both.
+
+- **Message box landmark:** the message box form had no name, so it wasn't a landmark and sat outside every page region (axe "region"). It is now named "Send a message", so screen reader users can jump to it. axe now reports 0 violations.
+- **Undo has no time limit (WCAG 2.2.1):** "Chat cleared." used to close after 10 seconds, which is short for keyboard and screen reader users. It now stays until the person chooses **Undo** or **Dismiss**, presses Escape, or starts a new chat (when Undo no longer makes sense). After Undo or Dismiss, focus goes back to the message box. Status-only messages such as "Plan copied." still close by themselves after 4 seconds.
+
+Everything else checked passed: tab order follows the screen, the focus outline is visible (3 px) and never hidden behind the message box, Space ticks a card, sections open with Enter, text contrast is 7.65:1 or higher, and there is no sideways scrolling at 320 px. Preeti's own keyboard pass and Lighthouse run follow on the live site.
