@@ -55,6 +55,26 @@ export function whichOne(
   };
 }
 
+/**
+ * ADR-0021: nothing matched as typed, but a title is spelled closely ("electricain").
+ * Preeti's choice: always ask, never answer the guess. Up to 3 careers for the corrected word.
+ */
+export function didYouMean(
+  options: SearchHit[],
+  toRequest: (code: string) => NonNullable<Option["request"]>,
+  start: "explore" | "experience"
+): ChatEvent[] {
+  return [
+    {
+      type: "choices",
+      question: "I couldn't find that exact job. Did you mean one of these?",
+      options: options.slice(0, 3).map((h) => ({ label: `${h.title} (${h.onet_soc_code})`, request: toRequest(h.onet_soc_code) })),
+    },
+    { type: "next_steps", options: [{ label: "Try another job title", start }] },
+    { type: "done" },
+  ];
+}
+
 /** UC-6: nothing matched the words the user typed. */
 export function notFound(start: "explore" | "experience"): ChatEvent[] {
   return [

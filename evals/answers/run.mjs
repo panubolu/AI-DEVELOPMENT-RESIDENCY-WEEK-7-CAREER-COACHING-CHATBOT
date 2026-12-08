@@ -266,6 +266,23 @@ const cases = [
       return problems;
     },
   },
+  // ADR-0021: a misspelled job after "Explore a career" asks "Did you mean...?" (never answers the guess);
+  // "phlebotmist" offers Phlebotomists first, not the "All Other" catch-all.
+  ...[
+    ["R-TYP-3", "electricain", "47-2111.00"],
+    ["R-TYP-4", "phlebotmist", "31-9097.00"],
+  ].map(([id, job, code]) => ({
+    id,
+    body: { journey: "explore", job, question: null },
+    check: (r) => {
+      const problems = basicTurn(r, { needText: false });
+      const ask = r.events.find((e) => e.type === "choices")?.data;
+      if (!ask || !/Did you mean/.test(ask.question)) problems.push("no 'Did you mean' question");
+      else if (ask.options[0]?.request?.code !== code) problems.push(`first choice is ${ask.options[0]?.label}, expected ${code}`);
+      if (r.events.some((e) => e.type === "sections" || e.type === "text")) problems.push("answered the guess instead of asking");
+      return problems;
+    },
+  })),
   // Live check, Dec 6, 2026: the model called Cashiers' first related career "the closest match",
   // then said another one shares the most skills. Only the highest-shared career may be called that.
   {
