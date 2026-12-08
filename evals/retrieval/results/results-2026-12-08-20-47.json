@@ -1,0 +1,788 @@
+{
+  "stamp": "2026-12-08-20-47",
+  "topN": 3,
+  "target": 0.8,
+  "rawRate": 0.6923076923076923,
+  "termsRate": 1,
+  "median_ms": 191,
+  "results": [
+    {
+      "id": "S01",
+      "persona": "Switcher",
+      "raw": "I've been a bank teller for six years and my branch is closing",
+      "search_terms": "bank teller",
+      "expected": [
+        "43-3071.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Tellers (43-3071.00)",
+          "Financial Managers (11-3031.00)",
+          "Computer, Automated Teller, and Office Machine Repairers (49-2011.00)"
+        ],
+        "ms": 945
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Tellers (43-3071.00)",
+          "Coin, Vending, and Amusement Machine Servicers and Repairers (49-9091.00)",
+          "Computer, Automated Teller, and Office Machine Repairers (49-2011.00)"
+        ],
+        "ms": 369
+      }
+    },
+    {
+      "id": "S02",
+      "persona": "Switcher",
+      "raw": "I worked as a cashier at a grocery store",
+      "search_terms": "cashier",
+      "expected": [
+        "41-2011.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Cashiers (41-2011.00)",
+          "Social Work Teachers, Postsecondary (25-1113.00)",
+          "Gambling Change Persons and Booth Cashiers (41-2012.00)"
+        ],
+        "ms": 577
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Cashiers (41-2011.00)",
+          "Gambling Change Persons and Booth Cashiers (41-2012.00)",
+          "Tellers (43-3071.00)"
+        ],
+        "ms": 189
+      }
+    },
+    {
+      "id": "S03",
+      "persona": "Switcher",
+      "raw": "I was laid off from my software engineer job",
+      "search_terms": "software engineer",
+      "expected": [
+        "15-1252.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Software Developers (15-1252.00)",
+          "Software Quality Assurance Analysts and Testers (15-1253.00)",
+          "Mechanical Engineers (17-2141.00)"
+        ],
+        "ms": 248
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Software Developers (15-1252.00)",
+          "Web and Digital Interface Designers (15-1255.00)",
+          "Software Quality Assurance Analysts and Testers (15-1253.00)"
+        ],
+        "ms": 191
+      }
+    },
+    {
+      "id": "S04",
+      "persona": "Switcher",
+      "raw": "I'm an administrative assistant looking for something new",
+      "search_terms": "administrative assistant",
+      "expected": [
+        "43-6014.00",
+        "43-6011.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Executive Secretaries and Executive Administrative Assistants (43-6011.00)",
+          "Secretaries and Administrative Assistants, Except Legal, Medical, and Executive (43-6014.00)",
+          "Legal Secretaries and Administrative Assistants (43-6012.00)"
+        ],
+        "ms": 257
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Executive Secretaries and Executive Administrative Assistants (43-6011.00)",
+          "Business Operations Specialists, All Other (13-1199.00)",
+          "Medical Secretaries and Administrative Assistants (43-6013.00)"
+        ],
+        "ms": 279
+      }
+    },
+    {
+      "id": "S05",
+      "persona": "Switcher",
+      "raw": "I drove trucks for 10 years",
+      "search_terms": "truck driver",
+      "expected": [
+        "53-3032.00",
+        "53-3033.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Heavy and Tractor-Trailer Truck Drivers (53-3032.00)",
+          "Bus and Truck Mechanics and Diesel Engine Specialists (49-3031.00)",
+          "Industrial Truck and Tractor Operators (53-7051.00)"
+        ],
+        "ms": 297
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Light Truck Drivers (53-3033.00)",
+          "Heavy and Tractor-Trailer Truck Drivers (53-3032.00)",
+          "Industrial Truck and Tractor Operators (53-7051.00)"
+        ],
+        "ms": 188
+      }
+    },
+    {
+      "id": "S06",
+      "persona": "Switcher",
+      "raw": "I work in a call center answering customer complaints",
+      "search_terms": "customer service representative",
+      "expected": [
+        "43-4051.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Customer Service Representatives (43-4051.00)",
+          "Customs Brokers (13-1041.08)",
+          "Customs and Border Protection Officers (33-3051.04)"
+        ],
+        "ms": 244
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 2,
+        "top": [
+          "Credit Authorizers, Checkers, and Clerks (43-4041.00)",
+          "Customer Service Representatives (43-4051.00)",
+          "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel (41-3091.00)"
+        ],
+        "ms": 414
+      }
+    },
+    {
+      "id": "S07",
+      "persona": "Switcher",
+      "raw": "I've done warehouse work, picking and packing orders",
+      "search_terms": "warehouse worker",
+      "expected": [
+        "53-7062.00",
+        "53-7065.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 2,
+        "top": [
+          "Order Clerks (43-4151.00)",
+          "Stockers and Order Fillers (53-7065.00)",
+          "Social Work Teachers, Postsecondary (25-1113.00)"
+        ],
+        "ms": 194
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Stockers and Order Fillers (53-7065.00)",
+          "Laborers and Freight, Stock, and Material Movers, Hand (53-7062.00)",
+          "Insulation Workers, Floor, Ceiling, and Wall (47-2131.00)"
+        ],
+        "ms": 175
+      }
+    },
+    {
+      "id": "S08",
+      "persona": "Switcher",
+      "raw": "I'm a teacher's aide at an elementary school",
+      "search_terms": "teacher assistant",
+      "expected": [
+        "25-9042.00"
+      ],
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Special Education Teachers, Elementary School (25-2056.00)",
+          "Elementary School Teachers, Except Special Education (25-2021.00)",
+          "Secondary School Teachers, Except Special and Career/Technical Education (25-2031.00)"
+        ],
+        "ms": 190
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 2,
+        "top": [
+          "Teaching Assistants, Postsecondary (25-9044.00)",
+          "Teaching Assistants, Preschool, Elementary, Middle, and Secondary School, Except Special Education (25-9042.00)",
+          "Teaching Assistants, Special Education (25-9043.00)"
+        ],
+        "ms": 173
+      }
+    },
+    {
+      "id": "R01",
+      "persona": "Starter/Returner",
+      "raw": "What does a medical assistant do?",
+      "search_terms": "medical assistant",
+      "expected": [
+        "31-9092.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Medical Assistants (31-9092.00)",
+          "Medical Secretaries and Administrative Assistants (43-6013.00)",
+          "Ophthalmic Medical Technicians (29-2057.00)"
+        ],
+        "ms": 182
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Medical Assistants (31-9092.00)",
+          "Medical Secretaries and Administrative Assistants (43-6013.00)",
+          "Ophthalmic Medical Technicians (29-2057.00)"
+        ],
+        "ms": 159
+      }
+    },
+    {
+      "id": "R02",
+      "persona": "Starter/Returner",
+      "raw": "How do I become an electrician?",
+      "search_terms": "electrician",
+      "expected": [
+        "47-2111.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Electricians (47-2111.00)",
+          "Helpers--Electricians (47-3013.00)",
+          "First-Line Supervisors of Mechanics, Installers, and Repairers (49-1011.00)"
+        ],
+        "ms": 178
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Electricians (47-2111.00)",
+          "Helpers--Electricians (47-3013.00)",
+          "Electrical and Electronics Installers and Repairers, Transportation Equipment (49-2093.00)"
+        ],
+        "ms": 141
+      }
+    },
+    {
+      "id": "R03",
+      "persona": "Starter/Returner",
+      "raw": "I used to do bookkeeping before I had kids",
+      "search_terms": "bookkeeper",
+      "expected": [
+        "43-3031.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Bookkeeping, Accounting, and Auditing Clerks (43-3031.00)",
+          "Cleaners of Vehicles and Equipment (53-7061.00)",
+          "Urban and Regional Planners (19-3051.00)"
+        ],
+        "ms": 209
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Bookkeeping, Accounting, and Auditing Clerks (43-3031.00)",
+          "First-Line Supervisors of Office and Administrative Support Workers (43-1011.00)",
+          "Business Teachers, Postsecondary (25-1011.00)"
+        ],
+        "ms": 144
+      }
+    },
+    {
+      "id": "R04",
+      "persona": "Starter/Returner",
+      "raw": "Is dental hygienist a good job?",
+      "search_terms": "dental hygienist",
+      "expected": [
+        "29-1292.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Dental Hygienists (29-1292.00)",
+          "Dental Laboratory Technicians (51-9081.00)",
+          "Dental Assistants (31-9091.00)"
+        ],
+        "ms": 151
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Dental Hygienists (29-1292.00)",
+          "Dental Laboratory Technicians (51-9081.00)",
+          "Dental Assistants (31-9091.00)"
+        ],
+        "ms": 338
+      }
+    },
+    {
+      "id": "R05",
+      "persona": "Starter/Returner",
+      "raw": "I want to be a plumber",
+      "search_terms": "plumber",
+      "expected": [
+        "47-2152.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Plumbers, Pipefitters, and Steamfitters (47-2152.00)",
+          "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters (47-3015.00)",
+          "Order Clerks (43-4151.00)"
+        ],
+        "ms": 127
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Plumbers, Pipefitters, and Steamfitters (47-2152.00)",
+          "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters (47-3015.00)",
+          "First-Line Supervisors of Construction Trades and Extraction Workers (47-1011.00)"
+        ],
+        "ms": 153
+      }
+    },
+    {
+      "id": "R06",
+      "persona": "Starter/Returner",
+      "raw": "I'd like to be an RN",
+      "search_terms": "registered nurse",
+      "expected": [
+        "29-1141.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Registered Nurses (29-1141.00)",
+          "Critical Care Nurses (29-1141.03)",
+          "Acute Care Nurses (29-1141.01)"
+        ],
+        "ms": 146
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Registered Nurses (29-1141.00)",
+          "Nurse Practitioners (29-1171.00)",
+          "Nurse Anesthetists (29-1151.00)"
+        ],
+        "ms": 318
+      }
+    },
+    {
+      "id": "R07",
+      "persona": "Starter/Returner",
+      "raw": "I want to work with little kids",
+      "search_terms": "childcare worker",
+      "expected": [
+        "39-9011.00",
+        "25-2011.00",
+        "25-2012.00"
+      ],
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Social Work Teachers, Postsecondary (25-1113.00)",
+          "Dispatchers, Except Police, Fire, and Ambulance (43-5032.00)",
+          "Social and Human Service Assistants (21-1093.00)"
+        ],
+        "ms": 169
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Childcare Workers (39-9011.00)",
+          "Production Workers, All Other (51-9199.00)",
+          "Metal Workers and Plastic Workers, All Other (51-4199.00)"
+        ],
+        "ms": 159
+      }
+    },
+    {
+      "id": "E01",
+      "persona": "Explorer",
+      "raw": "I like fixing cars",
+      "search_terms": "automotive mechanic",
+      "expected": [
+        "49-3023.00"
+      ],
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Rail Car Repairers (49-3043.00)",
+          "Tank Car, Truck, and Ship Loaders (53-7121.00)",
+          "Loading and Moving Machine Operators, Underground Mining (47-5044.00)"
+        ],
+        "ms": 423
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Automotive Service Technicians and Mechanics (49-3023.00)",
+          "Automotive Glass Installers and Repairers (49-3022.00)",
+          "Automotive Body and Related Repairers (49-3021.00)"
+        ],
+        "ms": 201
+      }
+    },
+    {
+      "id": "E02",
+      "persona": "Explorer",
+      "raw": "I love drawing and making designs",
+      "search_terms": "graphic designer",
+      "expected": [
+        "27-1024.00"
+      ],
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Commercial and Industrial Designers (27-1021.00)",
+          "Fashion Designers (27-1022.00)",
+          "Interior Designers (27-1025.00)"
+        ],
+        "ms": 298
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Graphic Designers (27-1024.00)",
+          "Web and Digital Interface Designers (15-1255.00)",
+          "Fashion Designers (27-1022.00)"
+        ],
+        "ms": 141
+      }
+    },
+    {
+      "id": "E03",
+      "persona": "Explorer",
+      "raw": "I enjoy being outdoors and working with plants",
+      "search_terms": "landscaper",
+      "expected": [
+        "37-3011.00",
+        "19-4071.00"
+      ],
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Hydroelectric Plant Technicians (51-8013.04)",
+          "Power Plant Operators (51-8013.00)",
+          "Gas Plant Operators (51-8092.00)"
+        ],
+        "ms": 200
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Landscaping and Groundskeeping Workers (37-3011.00)",
+          "Landscape Architects (17-1012.00)",
+          "First-Line Supervisors of Landscaping, Lawn Service, and Groundskeeping Workers (37-1012.00)"
+        ],
+        "ms": 270
+      }
+    },
+    {
+      "id": "E04",
+      "persona": "Explorer",
+      "raw": "I'm good with numbers and like spreadsheets",
+      "search_terms": "accountant",
+      "expected": [
+        "13-2011.00",
+        "43-3031.00"
+      ],
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Paper Goods Machine Setters, Operators, and Tenders (51-9196.00)",
+          "Production Workers, All Other (51-9199.00)",
+          "Inspectors, Testers, Sorters, Samplers, and Weighers (51-9061.00)"
+        ],
+        "ms": 316
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Accountants and Auditors (13-2011.00)",
+          "Bill and Account Collectors (43-3011.00)",
+          "Bookkeeping, Accounting, and Auditing Clerks (43-3031.00)"
+        ],
+        "ms": 318
+      }
+    },
+    {
+      "id": "E05",
+      "persona": "Explorer",
+      "raw": "I want to help people with their mental health",
+      "search_terms": "mental health counselor",
+      "expected": [
+        "21-1014.00",
+        "21-1023.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Mental Health Counselors (21-1014.00)",
+          "Mental Health and Substance Abuse Social Workers (21-1023.00)",
+          "Community Health Workers (21-1094.00)"
+        ],
+        "ms": 335
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Mental Health Counselors (21-1014.00)",
+          "Mental Health and Substance Abuse Social Workers (21-1023.00)",
+          "Community Health Workers (21-1094.00)"
+        ],
+        "ms": 177
+      }
+    },
+    {
+      "id": "E06",
+      "persona": "Explorer",
+      "raw": "jobs analyzing data",
+      "search_terms": "data analyst",
+      "expected": [
+        "15-2051.01",
+        "15-2051.00",
+        "15-2041.00"
+      ],
+      "raw_result": {
+        "pass": true,
+        "rank": 2,
+        "top": [
+          "Network and Computer Systems Administrators (15-1244.00)",
+          "Data Scientists (15-2051.00)",
+          "Clinical Data Managers (15-2051.02)"
+        ],
+        "ms": 177
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Business Intelligence Analysts (15-2051.01)",
+          "Data Scientists (15-2051.00)",
+          "Financial Quantitative Analysts (13-2099.01)"
+        ],
+        "ms": 198
+      }
+    },
+    {
+      "id": "P01",
+      "persona": "Switcher",
+      "author": "Preeti",
+      "raw": "i train new cashiers and like that part of retail. what jobs would let me do more of that?",
+      "search_terms": "training specialist",
+      "expected": [
+        "13-1151.00",
+        "41-1011.00"
+      ],
+      "note": "Wish hidden in a past job.",
+      "raw_result": {
+        "pass": true,
+        "rank": 2,
+        "top": [
+          "Parts Salespersons (41-2022.00)",
+          "Training and Development Specialists (13-1151.00)",
+          "Cashiers (41-2011.00)"
+        ],
+        "ms": 189
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Training and Development Specialists (13-1151.00)",
+          "Industrial-Organizational Psychologists (19-3032.00)",
+          "Educational, Guidance, and Career Counselors and Advisors (21-1012.00)"
+        ],
+        "ms": 180
+      }
+    },
+    {
+      "id": "P02",
+      "persona": "Switcher",
+      "author": "Preeti",
+      "raw": "i'm a medical assistant and the night shifts are wearing me out. what else could i do with my experience?",
+      "search_terms": "medical assistant",
+      "expected": [
+        "31-9092.00"
+      ],
+      "note": "Use my experience: search finds the past job. 'Night shifts' is not in O*NET or BLS, so the answer must say so (G3).",
+      "raw_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Medical Assistants (31-9092.00)",
+          "Medical Secretaries and Administrative Assistants (43-6013.00)",
+          "Nursing Assistants (31-1131.00)"
+        ],
+        "ms": 175
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Medical Assistants (31-9092.00)",
+          "Medical Secretaries and Administrative Assistants (43-6013.00)",
+          "Ophthalmic Medical Technicians (29-2057.00)"
+        ],
+        "ms": 161
+      }
+    },
+    {
+      "id": "P03",
+      "persona": "Starter/Returner",
+      "author": "Preeti",
+      "raw": "i just finished high school and i'm the one everyone calls when their laptop acts up. what jobs could i try?",
+      "search_terms": "computer support",
+      "expected": [
+        "15-1232.00",
+        "15-1231.00"
+      ],
+      "note": "No job named at all; routing must infer it.",
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Furniture Finishers (51-7021.00)",
+          "Middle School Teachers, Except Special and Career/Technical Education (25-2022.00)",
+          "Secondary School Teachers, Except Special and Career/Technical Education (25-2031.00)"
+        ],
+        "ms": 168
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Computer User Support Specialists (15-1232.00)",
+          "Computer Network Support Specialists (15-1231.00)",
+          "Network and Computer Systems Administrators (15-1244.00)"
+        ],
+        "ms": 192
+      }
+    },
+    {
+      "id": "P04",
+      "persona": "Starter/Returner",
+      "author": "Preeti",
+      "raw": "i used to work at a bank before i stayed home with my kids. how do i get back into part-time work after 8 years?",
+      "search_terms": "bank teller",
+      "expected": [
+        "43-3071.00"
+      ],
+      "note": "Returner. 'Part-time' is not in O*NET or BLS, so the answer must say so (G3).",
+      "raw_result": {
+        "pass": false,
+        "rank": null,
+        "top": [
+          "Parts Salespersons (41-2022.00)",
+          "Home Health Aides (31-1121.00)",
+          "Farm and Home Management Educators (25-9021.00)"
+        ],
+        "ms": 313
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Tellers (43-3071.00)",
+          "Coin, Vending, and Amusement Machine Servicers and Repairers (49-9091.00)",
+          "Computer, Automated Teller, and Office Machine Repairers (49-2011.00)"
+        ],
+        "ms": 143
+      }
+    },
+    {
+      "id": "P05",
+      "persona": "Explorer",
+      "author": "Preeti",
+      "raw": "i like making things with my hands, especially painting signs and fixing up old furniture. what jobs would let me do more of that?",
+      "search_terms": "sign painter",
+      "expected": [
+        "51-9123.00",
+        "51-7021.00",
+        "27-1013.00"
+      ],
+      "note": "Two interests in one question.",
+      "raw_result": {
+        "pass": true,
+        "rank": 2,
+        "top": [
+          "Production Workers, All Other (51-9199.00)",
+          "Painting, Coating, and Decorating Workers (51-9123.00)",
+          "Coating, Painting, and Spraying Machine Setters, Operators, and Tenders (51-9124.00)"
+        ],
+        "ms": 183
+      },
+      "terms_result": {
+        "pass": true,
+        "rank": 1,
+        "top": [
+          "Painting, Coating, and Decorating Workers (51-9123.00)",
+          "Production Workers, All Other (51-9199.00)",
+          "Painters, Construction and Maintenance (47-2141.00)"
+        ],
+        "ms": 265
+      }
+    }
+  ]
+}

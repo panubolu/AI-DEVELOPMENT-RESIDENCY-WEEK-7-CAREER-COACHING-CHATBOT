@@ -115,6 +115,16 @@ export async function searchOccupations(query: unknown, maxResults?: unknown): P
 }
 
 /**
+ * Typo help (ADR-0021): the O*NET title or alternate title spelled most like the words, or
+ * null. Used only when searchOccupations found nothing ("electricain" -> "Electrician").
+ */
+export async function suggestTitle(query: unknown): Promise<string | null> {
+  const q = cleanQuery(query);
+  const s = await call<string | null>("suggest_title", { q });
+  return typeof s === "string" && s.trim() ? s : null;
+}
+
+/**
  * "Find careers that fit me" (UC-1): careers ranked by interests and optional settings,
  * filtered by Job Zones, avoided work context (weekly or more, ADR-0011) and pay.
  */

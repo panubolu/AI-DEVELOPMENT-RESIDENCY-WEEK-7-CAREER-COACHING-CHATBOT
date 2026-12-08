@@ -4,7 +4,8 @@ import { parseRoute, routeUserMessage, ROUTE_SCHEMA, typedQuestion } from "./pro
 import { experienceRecord, experienceUserMessage } from "./prompts/experience.ts";
 import { experienceSafeSummary } from "./safe-summary.ts";
 import { checkLine, CLAIMS_USER_SKILL, createLineGuard, factsFrom } from "./grounding.ts";
-import { experienceNextSteps, exploreNextSteps, notFound, whichOne } from "./next-steps.ts";
+import { didYouMean, experienceNextSteps, exploreNextSteps, notFound, whichOne } from "./next-steps.ts";
+import { parseChatRequest } from "./chat-request.ts";
 import { cardsEvent, relatedCards } from "./cards.ts";
 import { experienceSources } from "./sources.ts";
 import type { CareerProfile, RelatedCareer, SearchHit } from "../data/retrieval.ts";
@@ -147,4 +148,23 @@ test("which-one and not-found events", () => {
   assert.deepEqual(event.options[1].request, { journey: "explore", code: "29-1141.03", question: "pay?" });
   const events = notFound("experience");
   assert.deepEqual(events.map((e) => e.type), ["text", "next_steps", "done"]);
+});
+
+test("typo help (ADR-0021): always asks 'Did you mean...?', at most 3 careers, never answers the guess", () => {
+  const hit = (code: string, title: string): SearchHit => ({ onet_soc_code: code, title, job_zone: 3, score: 5, matched_on: "title", matched_text: "" });
+  const hits = [
+    hit("31-9097.00", "Phlebotomists"),
+    hit("31-9099.00", "Healthcare Support Workers, All Other"),
+    hit("29-2012.00", "Medical and Clinical Laboratory Technicians"),
+    hit("29-2011.00", "Medical and Clinical Laboratory Technologists"),
+  ];
+  const events = didYouMean(hits, (code) => ({ journey: "experience", code, similar: false, question: null }), "experience");
+  assert.deepEqual(events.map((e) => e.type), ["choices", "next_steps", "done"]);
+  const [ask, next] = events;
+  assert.ok(ask.type === "choices" && next.type === "next_steps");
+  assert.equal(ask.question, "I couldn't find that exact job. Did you mean one of these?");
+  assert.deepEqual(ask.options.map((o) => o.label), ["Phlebotomists (31-9097.00)", "Healthcare Support Workers, All Other (31-9099.00)", "Medical and Clinical Laboratory Technicians (29-2012.00)"]);
+  assert.deepEqual(parseChatRequest(ask.options[0].request), { journey: "experience", code: "31-9097.00", similar: false, question: null });
+  assert.deepEqual(next.options, [{ label: "Try another job title", start: "experience" }]);
+  assert.ok(!events.some((e) => e.type === "text" || e.type === "sections"), "no answer about the guessed career");
 });
