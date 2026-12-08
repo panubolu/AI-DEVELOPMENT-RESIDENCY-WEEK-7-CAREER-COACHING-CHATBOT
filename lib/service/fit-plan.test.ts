@@ -7,6 +7,7 @@ import { fitSources } from "./sources.ts";
 import {
   answersOnly,
   askActivities,
+  askFilter,
   chosenInterests,
   fitNextSteps,
   goodMatches,
@@ -32,6 +33,7 @@ const answers: FitAnswers = {
   interests: ["Social"],
   schooling: "one_to_two_years",
   avoid: ["angry_people", "hazards"],
+  min_pay: null,
 };
 
 const match = (over: Partial<InterestMatch>): InterestMatch => ({
@@ -152,11 +154,65 @@ test("answers map to Job Zones, settings and avoided work context", () => {
     jobZones: [1, 2, 3],
     workContext: ["4.C.2.a.1.a"],
     avoidContext: ["4.C.1.d.2", "4.C.1.d.1", "4.C.2.c.1.d", "4.C.2.c.1.e"],
+    minMedianAnnual: null,
     maxResults: 5,
   });
   assert.deepEqual(matchInput({ ...NO_ANSWERS, interests: ["Realistic"], setting: "mix" }), {
-    interests: ["Realistic"], jobZones: null, workContext: null, avoidContext: null, maxResults: 5,
+    interests: ["Realistic"], jobZones: null, workContext: null, avoidContext: null, minMedianAnnual: null, maxResults: 5,
   });
+  // S-1 (ADR-0020): the pay step becomes the BLS median minimum.
+  assert.equal(matchInput({ ...answers, min_pay: "60k" }).minMedianAnnual, 60000);
+});
+
+// ------------------------------------------------------------------ S-1 pay and schooling filters
+
+test("S-1 requests: only the fixed pay steps and filter questions are accepted", () => {
+  assert.deepEqual(parseChatRequest({ journey: "fit", ...answers, min_pay: "80k" }), { journey: "fit", ...answers, min_pay: "80k" });
+  assert.deepEqual(parseChatRequest({ journey: "fit", ...answers, ask: "min_pay" }), { journey: "fit", ...answers, ask: "min_pay" });
+  const bad = [
+    { journey: "fit", min_pay: "1000k" },
+    { journey: "fit", min_pay: "toString" },
+    { journey: "fit", ask: "salary" },
+    { journey: "fit", ask: ["min_pay"] },
+    { journey: "plan", codes: ["29-1141.00"], answers: { ...answers, ask: "min_pay" } }, // ask is not an answer
+  ];
+  for (const body of bad) assert.throws(() => parseChatRequest(body), InvalidInputError, JSON.stringify(body));
+  // A plan keeps the pay answer.
+  const plan = parseChatRequest({ journey: "plan", codes: ["29-1141.00"], answers: { ...answers, min_pay: "40k" } });
+  assert.ok(plan.journey === "plan" && plan.answers?.min_pay === "40k");
+});
+
+test("S-1 buttons: Filter by pay and Change schooling keep the other answers", () => {
+  const steps = fitNextSteps(answers);
+  assert.deepEqual(steps.map((s) => s.label), ["Filter by pay", "Change schooling", "Change my answers"]);
+  assert.deepEqual(parseChatRequest(steps[0].request), { journey: "fit", ...answers, ask: "min_pay" });
+  assert.deepEqual(parseChatRequest(steps[1].request), { journey: "fit", ...answers, ask: "schooling" });
+
+  const pay = askFilter(answers, "min_pay");
+  assert.ok(pay.type === "choices");
+  assert.deepEqual(pay.options.map((o) => o.label), ["$40,000 or more", "$60,000 or more", "$80,000 or more", "$100,000 or more", "Any pay"]);
+  assert.deepEqual(parseChatRequest(pay.options[1].request), { journey: "fit", ...answers, min_pay: "60k" });
+  assert.deepEqual(parseChatRequest(pay.options[4].request), { journey: "fit", ...answers, min_pay: null });
+
+  const school = askFilter({ ...answers, min_pay: "60k" }, "schooling");
+  assert.ok(school.type === "choices");
+  assert.deepEqual(school.options.map((o) => o.label), [
+    "A few months or less", "A certificate or up to 2 years", "A bachelor's degree", "A graduate degree", "Not sure",
+  ]);
+  // Changing schooling keeps the pay filter.
+  assert.deepEqual(parseChatRequest(school.options[2].request), { journey: "fit", ...answers, schooling: "bachelors", min_pay: "60k" });
+});
+
+test("S-1 shortlist intro says which filters are on and what was left out", () => {
+  const text = shortlistIntro([tutors], { ...answers, min_pay: "60k" });
+  assert.match(text, /Schooling you're open to: a certificate or up to 2 years\./);
+  assert.match(text, /Pay: \$60,000 or more a year \(BLS median\)\. I left out careers with no yearly pay figure in my data, because I can't tell if they meet it\./);
+  assert.doesNotMatch(shortlistIntro([tutors], answers), /Pay:/);
+  // Nothing fits: "Any pay" is offered as a way to relax.
+  const none = noFitEvents({ ...answers, min_pay: "100k" });
+  const relax = none[1].type === "next_steps" ? none[1].options : [];
+  assert.ok(relax.some((o) => o.label === "Any pay"));
+  assert.deepEqual(parseChatRequest(relax.find((o) => o.label === "Any pay")!.request), { journey: "fit", ...answers, min_pay: null });
 });
 
 // ------------------------------------------------------------------ shortlist
@@ -257,8 +313,8 @@ test("weak matches are left out (UC-1: if nothing matches well, say so)", () => 
 
 test("every button the fit journey sends is a valid request", () => {
   // Found in live testing: the journey gets the whole request, journey field included.
-  // "Tell me more" moved onto each card (ADR-0017); the buttons below keep only "Change my answers".
-  assert.deepEqual(fitNextSteps().map((s) => s.label), ["Change my answers"]);
+  // "Tell me more" moved onto each card (ADR-0017); S-1 adds the two filter buttons (ADR-0020).
+  assert.deepEqual(fitNextSteps(answers).map((s) => s.label), ["Filter by pay", "Change schooling", "Change my answers"]);
 
   // ADR-0016/0017: the cards get tick boxes; the browser sends the ticked codes with the answers.
   const fitted = parseChatRequest({ journey: "fit", ...answers }) as FitAnswers;

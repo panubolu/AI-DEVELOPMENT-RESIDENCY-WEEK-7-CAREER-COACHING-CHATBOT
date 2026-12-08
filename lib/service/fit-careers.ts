@@ -2,7 +2,20 @@ import "server-only";
 import { careerProfiles, matchInterests } from "../data/retrieval";
 import { cardsEvent, fitCards } from "./cards";
 import type { ChatEvent } from "./events";
-import { answersOnly, askActivities, chosenInterests, fitNextSteps, goodMatches, matchInput, noFitEvents, shortlistIntro, SHORTLIST_SIZE, type FitAnswers } from "./fit";
+import {
+  answersOnly,
+  askActivities,
+  askFilter,
+  chosenInterests,
+  fitNextSteps,
+  goodMatches,
+  matchInput,
+  noFitEvents,
+  shortlistIntro,
+  SHORTLIST_SIZE,
+  type FitAnswers,
+  type FitAsk,
+} from "./fit";
 import { fitSources } from "./sources";
 
 // Transaction Script for "Find careers that fit me" (UC-1, ADR-0007, ADR-0011).
@@ -10,7 +23,13 @@ import { fitSources } from "./sources";
 // Two queries, one after the other: the match, then the records of the (at most 5) matches in
 // one query, for pay with its source and year. Never one query per career.
 
-export async function* fitCareers(a: FitAnswers): AsyncGenerator<ChatEvent> {
+export async function* fitCareers(a: FitAnswers & { ask?: FitAsk }): AsyncGenerator<ChatEvent> {
+  // S-1 (ADR-0020): "Filter by pay" / "Change schooling" only ask the question: no query, no model call.
+  if (a.ask) {
+    yield askFilter(answersOnly(a), a.ask);
+    yield { type: "done" };
+    return;
+  }
   if (chosenInterests(a).length === 0) {
     yield askActivities(a);
     yield { type: "done" };
@@ -28,6 +47,6 @@ export async function* fitCareers(a: FitAnswers): AsyncGenerator<ChatEvent> {
   yield { type: "text", delta: shortlistIntro(matches, a) };
   yield cardsEvent(fitCards(matches, profiles, a), answersOnly(a), null);
   yield { type: "sources", sources: fitSources(matches, profiles) };
-  yield { type: "next_steps", options: fitNextSteps() };
+  yield { type: "next_steps", options: fitNextSteps(answersOnly(a)) };
   yield { type: "done" };
 }
