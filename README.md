@@ -12,7 +12,7 @@ The opening screen offers three journeys, and you can also type any question.
 
 | Journey | What you get |
 |---|---|
-| **Find careers that fit me** | 5 quick questions (interests, work style, education, what to avoid), then a shortlist of career cards |
+| **Find careers that fit me** | 5 quick questions (interests, work style, education, what to avoid), then a shortlist of career cards. **Filter by pay** and **Change schooling** narrow it without starting over ([ADR-0020](docs/adr/0020-pay-and-schooling-filter.md)) |
 | **Explore a career** | A short summary plus sections for daily work, skills, knowledge, education and training, and pay and outlook |
 | **Use my experience** | Careers that reuse the skills from your last job, with the skills that carry over and the ones to build |
 
@@ -129,7 +129,7 @@ The live app is private (Vercel Authentication on all deployments), which keeps 
 |---|---|
 | [Requirements](docs/requirements/) | Problem, personas and vision; use cases; scope, backlog and non-functional requirements; decisions |
 | [Technical architecture](docs/technical-architecture.md) | Patterns, layers and data flow |
-| [ADRs](docs/adr/) | 19 architecture decision records, one per decision |
+| [ADRs](docs/adr/) | 20 architecture decision records, one per decision |
 | [Evals](evals/README.md) | Model comparison, retrieval and AI behaviour test suites, with results |
 | [Security scenarios](features/security.feature) | Security requirements written as BDD scenarios |
 

@@ -117,6 +117,7 @@ test("the five fit questions build the request the server expects", () => {
     interests: ["Social", "Artistic"],
     schooling: null,
     avoid: ["hazards"],
+    min_pay: null, // S-1: set only by "Filter by pay" after the shortlist, never by the 5 questions
   });
   assert.equal(FIT_QUESTIONS.length, 5);
 });
@@ -184,7 +185,7 @@ const cardsEvent: Extract<ChatEvent, { type: "cards" }> = {
     card("25-2011.00", "Preschool Teachers, Except Special Education"),
     card("39-9011.00", "Childcare Workers"),
   ],
-  answers: { work_with: "people", setting: null, interests: ["Social"], schooling: "one_to_two_years", avoid: [] },
+  answers: { work_with: "people", setting: null, interests: ["Social"], schooling: "one_to_two_years", avoid: [], min_pay: null },
   past_code: null,
 };
 

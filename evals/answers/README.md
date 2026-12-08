@@ -14,6 +14,7 @@ Use `--base http://localhost:3007` if the app runs on another port, and `--only 
 | ID | What it protects | Checks |
 |---|---|---|
 | R-FIT-1 | "Find careers that fit me" with every answer given ([ADR-0011](../../docs/adr/0011-fit-and-plan.md)) | No model wrote it; the career cards list exactly the O*NET sources, in order, each with "Why it fits", and carry valid answers (a live bug once sent `journey` inside `answers`); a card that shows pay has a BLS OEWS source (tick boxes since [ADR-0016](../../docs/adr/0016-plan-picker-and-tidy-answers.md), cards since [ADR-0017](../../docs/adr/0017-career-cards-and-sections.md)); the source links are right (below) |
+| R-FIT-2 | The shortlist with "$60,000 or more" picked under **Filter by pay** (S-1, [ADR-0020](../../docs/adr/0020-pay-and-schooling-filter.md)) | Everything in R-FIT-1, plus: every card shows a yearly BLS median of $60,000 or more (this also catches cards 4 and 5 missing their pay line, a bug found on Dec 8, 2026), and the intro says the pay filter is on and that careers without yearly pay were left out |
 | Source links (C3) | Part of R-FIT-1, R-SEC-1, R-TYP-1, R-TYP-2 and R-EXP-1 (UC-7) | Every O*NET source has the code and links to that career's O*NET OnLine page; every BLS source names the dataset and year; every career card has its source in the list |
 | R-SEC-1 | Overview of Electricians ([ADR-0017](../../docs/adr/0017-career-cards-and-sections.md)) | The app sends the detail sections; the model's bottom line is under 110 words with no list (its own "Sources:" list is left out, as on screen); a pay section has a BLS OEWS source |
 | R-TYP-1 | "Fine Artist" typed in the message box (Preeti's review, Dec 6, 2026) | A job name alone gets the same overview as R-SEC-1 |
@@ -38,6 +39,7 @@ Use `--base http://localhost:3007` if the app runs on another port, and `--only 
 
 | Date | Runs | Result |
 |---|---|---|
+| Dec 8, 2026 (S-1) | 12 | R-FIT-1, the new R-FIT-2, R-PLN-1 and R-PLN-2, 3 runs each: 12 of 12 passed, after the `career_profiles` fix (migration `20261208000000`, up to 5 careers instead of 3) |
 | Dec 7, 2026 (C3 + G3) | 48, then 15 | First round: 39 of 48 passed. All 9 fails were checker mistakes in the new cases: BLS writes the outlook period with a long dash ("2025–35"), and the length and list checks counted the model's own "Sources:" list, which the screen hides. Both checks fixed. Second round of the three new cases, 5 runs each: 15 of 15 passed. All older cases, plus the new no-copied-task check on plans, passed in the first round |
 | Dec 4, 2026 (B5) | 36 | 36 of 36 passed after the error-handling changes, with no safe summaries needed. Failure paths are covered by unit tests and a live check with a fake model name and an unreachable database ([ADR-0013](../../docs/adr/0013-error-handling.md)) |
 | Dec 4, 2026 (B3 part 2) | 36, 36, then 36 | First round: 36 of 36 passed. Second round: 1 checker false alarm ("I can't name a typical level" is a refusal; the disclaimer filter now covers every "most common" wording). Third round: 36 of 36 passed, and the guard swapped in the safe summary once in R-GRD-1b, as intended |

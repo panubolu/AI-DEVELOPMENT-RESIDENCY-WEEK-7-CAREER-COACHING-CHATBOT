@@ -193,6 +193,20 @@ function checkShortlist(r) {
   return problems;
 }
 
+// R-FIT-2 (S-1, ADR-0020): with a pay filter, every card shows a yearly BLS median at or above
+// the step, and the intro says the filter is on and that careers without yearly pay were left out.
+function checkPayFilter(r) {
+  const problems = checkShortlist(r);
+  const cards = r.events.find((e) => e.type === "cards")?.data;
+  for (const c of cards?.careers ?? []) {
+    const pay = c.details.find((d) => d.label === "Pay")?.text ?? "";
+    const yearly = Number(pay.match(/^Median \$([\d,]+) a year/)?.[1]?.replaceAll(",", ""));
+    if (!(yearly >= 60000)) problems.push(`card below the pay filter or without yearly pay: ${c.title} (${pay || "no pay line"})`);
+  }
+  if (!/Pay: \$60,000 or more a year \(BLS median\)\. I left out careers with no yearly pay figure/.test(r.text)) problems.push("intro doesn't say the pay filter is on");
+  return problems;
+}
+
 // R-PLN: a plan written by the model, checked with the same guard the app uses, against
 // the records from the database. It must finish (end with Sources), cite every career,
 // never claim the user has a skill, and name no schools, websites or employers.
@@ -220,6 +234,7 @@ async function checkPlan(r, body) {
 
 const cases = [
   { id: "R-FIT-1", body: { journey: "fit", ...FIT_ANSWERS }, check: checkShortlist },
+  { id: "R-FIT-2", body: { journey: "fit", ...FIT_ANSWERS, schooling: "bachelors", avoid: [], min_pay: "60k" }, check: checkPayFilter },
   {
     id: "R-PLN-1",
     body: { journey: "plan", codes: ["43-4051.00", "29-1141.00"], past_code: "41-2011.00" },

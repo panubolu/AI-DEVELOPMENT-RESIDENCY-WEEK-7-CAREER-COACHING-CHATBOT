@@ -21,7 +21,7 @@
    - [Requirements: scope, backlog and non-functional requirements](docs/requirements/03-scope-backlog-nfrs.md)
    - [Requirements: decisions and assumptions](docs/requirements/04-decisions-and-assumptions.md)
    - [Technical architecture](docs/technical-architecture.md)
-   - [Architecture decision records (ADR-0001 to ADR-0019)](docs/adr/)
+   - [Architecture decision records (ADR-0001 to ADR-0020)](docs/adr/)
    - [Evals: model comparison, retrieval and AI behaviour](evals/README.md)
 
 # What I Did

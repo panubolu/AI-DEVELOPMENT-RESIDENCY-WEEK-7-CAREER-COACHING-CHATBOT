@@ -55,10 +55,23 @@ export const AVOID = {
   public_speaking: { label: "Speaking in public", context: ["4.C.1.a.2.c"] },
 } as const;
 
+/**
+ * S-1 pay filter (ADR-0020), set with "Filter by pay" after the shortlist, not as a 6th question.
+ * Minimum BLS OEWS median yearly pay. Careers with no yearly figure are left out (and the
+ * shortlist says so), because the database can't tell whether they meet the minimum.
+ */
+export const MIN_PAY = {
+  "40k": { label: "$40,000 or more", amount: 40_000 },
+  "60k": { label: "$60,000 or more", amount: 60_000 },
+  "80k": { label: "$80,000 or more", amount: 80_000 },
+  "100k": { label: "$100,000 or more", amount: 100_000 },
+} as const;
+
 export type WorkWith = keyof typeof WORK_WITH;
 export type Setting = keyof typeof SETTINGS;
 export type Schooling = keyof typeof SCHOOLING;
 export type Avoid = keyof typeof AVOID;
+export type MinPay = keyof typeof MIN_PAY;
 
 /** "Not sure" is null (or an empty list): that answer then doesn't narrow or rank anything. */
 export type FitAnswers = {
@@ -67,9 +80,15 @@ export type FitAnswers = {
   interests: Interest[];
   schooling: Schooling | null;
   avoid: Avoid[];
+  /** S-1: null means any pay. */
+  min_pay: MinPay | null;
 };
 
-export const NO_ANSWERS: FitAnswers = { work_with: null, setting: null, interests: [], schooling: null, avoid: [] };
+export const NO_ANSWERS: FitAnswers = { work_with: null, setting: null, interests: [], schooling: null, avoid: [], min_pay: null };
+
+/** S-1 (ADR-0020): which filter question to ask after the shortlist, without matching again. */
+export const FIT_ASK = ["min_pay", "schooling"] as const;
+export type FitAsk = (typeof FIT_ASK)[number];
 
 /**
  * The interest types to match on. The activities answer is the more specific one, so it
@@ -98,6 +117,7 @@ export function matchInput(a: FitAnswers) {
     jobZones: a.schooling ? [...SCHOOLING[a.schooling].zones] : null,
     workContext: a.setting ? SETTINGS[a.setting].context : null,
     avoidContext: avoid.length ? avoid : null,
+    minMedianAnnual: a.min_pay ? MIN_PAY[a.min_pay].amount : null,
     maxResults: SHORTLIST_SIZE,
   };
 }
@@ -146,6 +166,14 @@ export function shortlistIntro(matches: InterestMatch[], a: FitAnswers): string 
   if (a.avoid.length) {
     lines.push("", `I left out careers where O*NET says this happens once a week or more: ${a.avoid.map((k) => AVOID[k].label.toLowerCase()).join("; ")}.`);
   }
+  // S-1 (ADR-0020): say which filters are on, and that careers without a yearly pay figure were left out.
+  if (a.schooling) lines.push("", `Schooling you're open to: ${SCHOOLING[a.schooling].label.toLowerCase()}.`);
+  if (a.min_pay) {
+    lines.push(
+      "",
+      `Pay: ${MIN_PAY[a.min_pay].label} a year (BLS median). I left out careers with no yearly pay figure in my data, because I can't tell if they meet it.`,
+    );
+  }
   return lines.join("\n");
 }
 
@@ -158,16 +186,44 @@ export const answersOnly = (a: FitAnswers): FitAnswers => ({
   interests: [...a.interests],
   schooling: a.schooling,
   avoid: [...a.avoid],
+  min_pay: a.min_pay,
 });
 
-const fitRequest = (a: FitAnswers): NonNullable<Option["request"]> => ({ journey: "fit", ...answersOnly(a) });
+const fitRequest = (a: FitAnswers, ask?: FitAsk): NonNullable<Option["request"]> =>
+  ask ? { journey: "fit", ...answersOnly(a), ask } : { journey: "fit", ...answersOnly(a) };
 
 /**
  * UC-1 step 4. "Tell me more" and the "Build my plan" tick box are on each career card
- * (ADR-0016, ADR-0017), so the only next step left here is changing the answers.
+ * (ADR-0016, ADR-0017). S-1 (ADR-0020): two filter buttons keep the other answers.
  */
-export function fitNextSteps(): Option[] {
-  return [{ label: "Change my answers", start: "fit" }];
+export function fitNextSteps(a: FitAnswers): Option[] {
+  return [
+    { label: "Filter by pay", request: fitRequest(a, "min_pay") },
+    { label: "Change schooling", request: fitRequest(a, "schooling") },
+    { label: "Change my answers", start: "fit" },
+  ];
+}
+
+/** S-1 (ADR-0020): the pay or schooling question, each option redrawing the shortlist with the other answers kept. */
+export function askFilter(a: FitAnswers, ask: FitAsk): ChatEvent {
+  if (ask === "min_pay") {
+    return {
+      type: "choices",
+      question: "What's the least you want to earn in a year? I use the BLS median pay for each career.",
+      options: [
+        ...Object.entries(MIN_PAY).map(([k, { label }]) => ({ label, request: fitRequest({ ...a, min_pay: k as MinPay }) })),
+        { label: "Any pay", request: fitRequest({ ...a, min_pay: null }) },
+      ],
+    };
+  }
+  return {
+    type: "choices",
+    question: "How much more schooling or training are you open to?",
+    options: [
+      ...Object.entries(SCHOOLING).map(([k, { label }]) => ({ label, request: fitRequest({ ...a, schooling: k as Schooling }) })),
+      { label: "Not sure", request: fitRequest({ ...a, schooling: null }) },
+    ],
+  };
 }
 
 /** No interest was picked ("not sure" twice): ask the activities question once, keeping the other answers. */
@@ -186,6 +242,7 @@ export function noFitEvents(a: FitAnswers): ChatEvent[] {
   if (a.schooling && a.schooling !== "graduate") {
     relax.push({ label: "Allow more schooling", request: fitRequest({ ...a, schooling: null }) });
   }
+  if (a.min_pay) relax.push({ label: "Any pay", request: fitRequest({ ...a, min_pay: null }) });
   relax.push({ label: "Change my answers", start: "fit" });
   return [
     { type: "text", delta: "None of the careers in my data fit all of your answers well. Relaxing one answer may help." },

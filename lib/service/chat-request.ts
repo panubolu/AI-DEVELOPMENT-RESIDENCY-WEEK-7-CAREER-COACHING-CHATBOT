@@ -5,7 +5,7 @@
 // (`job`), which the app then matches to O*NET occupations.
 
 import { cleanCode, cleanCodes, cleanInterests, cleanQuery, cleanQuestion, InvalidInputError } from "../data/validate.ts";
-import { AVOID, SCHOOLING, SETTINGS, WORK_WITH, type Avoid, type FitAnswers } from "./fit.ts";
+import { AVOID, FIT_ASK, MIN_PAY, SCHOOLING, SETTINGS, WORK_WITH, type Avoid, type FitAnswers, type FitAsk } from "./fit.ts";
 
 export type CareerRef = { code: string; job?: undefined } | { job: string; code?: undefined };
 
@@ -14,19 +14,19 @@ export type ChatRequest =
   | ({ journey: "explore"; question: string | null } & CareerRef)
   /** UC-3 Use my experience. similar: true for "careers like this one" from UC-2 instead of "my past job". */
   | ({ journey: "experience"; similar: boolean; question: string | null } & CareerRef)
-  /** UC-1 Find careers that fit me: the guided answers. */
-  | ({ journey: "fit" } & FitAnswers)
+  /** UC-1 Find careers that fit me: the guided answers. `ask` (S-1) asks a filter question instead of matching. */
+  | ({ journey: "fit"; ask?: FitAsk } & FitAnswers)
   /** UC-4 Build my plan for 1-3 careers, with the UC-1 answers or the UC-3 past job when known. */
   | { journey: "plan"; codes: string[]; answers: FitAnswers | null; past_code: string | null }
   /** UC-5 A typed question: the app works out which journey fits. */
   | { journey: "message"; message: string };
 
-const FIT_FIELDS = ["work_with", "setting", "interests", "schooling", "avoid"];
+const FIT_FIELDS = ["work_with", "setting", "interests", "schooling", "avoid", "min_pay"];
 
 const FIELDS: Record<string, Set<string>> = {
   explore: new Set(["journey", "code", "job", "question"]),
   experience: new Set(["journey", "code", "job", "similar", "question"]),
-  fit: new Set(["journey", ...FIT_FIELDS]),
+  fit: new Set(["journey", "ask", ...FIT_FIELDS]),
   plan: new Set(["journey", "codes", "answers", "past_code"]),
   message: new Set(["journey", "message"]),
 };
@@ -67,7 +67,15 @@ export function parseFitAnswers(fields: Record<string, unknown>): FitAnswers {
     interests,
     schooling: oneOf(SCHOOLING, fields.schooling, "schooling answer"),
     avoid,
+    min_pay: oneOf(MIN_PAY, fields.min_pay, "pay level"),
   };
+}
+
+/** S-1: which filter question to ask, if any. */
+function parseAsk(value: unknown): FitAsk | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string" || !(FIT_ASK as readonly string[]).includes(value)) invalid("Unknown filter question.");
+  return value as FitAsk;
 }
 
 function invalid(message: string): never {
@@ -101,7 +109,10 @@ export function parseChatRequest(body: unknown): ChatRequest {
     if (fields.similar !== undefined && typeof fields.similar !== "boolean") throw new InvalidInputError("similar must be true or false.");
     return { journey, similar: fields.similar === true, question: cleanQuestion(fields.question), ...careerRef(fields) };
   }
-  if (journey === "fit") return { journey, ...parseFitAnswers(fields) };
+  if (journey === "fit") {
+    const ask = parseAsk(fields.ask);
+    return ask ? { journey, ...parseFitAnswers(fields), ask } : { journey, ...parseFitAnswers(fields) };
+  }
   if (journey === "plan") return parsePlan(fields);
   const message = cleanQuestion(fields.message);
   if (message === null) throw new InvalidInputError("Type a question first.");
