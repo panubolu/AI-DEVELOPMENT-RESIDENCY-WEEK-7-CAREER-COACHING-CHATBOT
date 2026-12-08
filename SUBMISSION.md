@@ -12,8 +12,8 @@
 # Documents
 
 1. **Notion documents**
-   - Week 7 Coding Challenge page: <!-- Preeti: paste the "Share to web" link here -->
-   - Week 7 Build Backlog (board): <!-- Preeti: paste the "Share to web" link here -->
+   - [Week 7 Coding Challenge page](https://small-surgeon-eb7.notion.site/Week-7-Coding-Challenge-Build-an-AI-Chatbot-for-Career-Coaching-67e360ed631c828890a38152a6ddfc12)
+   - [Week 7 Build Backlog (board)](https://small-surgeon-eb7.notion.site/42c360ed631c81a391f8d94cb9f6502d?v=42c360ed631c8107a2a7000ce110477a)
 2. **Other documents (in this repository)**
    - [README: setup, run and architecture](README.md)
    - [Requirements: problem, personas and vision](docs/requirements/01-problem-personas-vision.md)
