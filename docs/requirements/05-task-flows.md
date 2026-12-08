@@ -1,6 +1,6 @@
 # 5 · Task flows
 
-**Product owner:** Preeti · **Written:** December 8, 2026 · **Status:** Matches the live app (plus the S-1 filter in PR #29)
+**Product owner:** Preeti · **Written:** December 8, 2026 · **Status:** Matches the live app, including the S-1 filter (PR #29) and typo help (PR #31)
 
 These task flows show, step by step, how the app carries out the [use cases](02-use-cases.md). They describe the app **as built**, so each step names what the person sees and taps. Where the app differs from the use cases, the last section says so.
 
@@ -91,6 +91,8 @@ flowchart TD
   S([Tap Explore a career]) --> J[Which career would you like to explore? Type a job title]
   J --> W[Status: Finding that job in O*NET…]
   W --> R{How well does it match?}
+  R -->|No match, close spelling found| DM[I couldn't find that exact job. Did you mean one of these? up to 3 choices + Try another job title]
+  DM --> O
   R -->|No match| NF[I couldn't find that occupation + Try another job title / Find careers that fit me]
   R -->|Two or more close| WO[A few careers match that. Which one did you mean? 2-4 choices]
   WO --> O
@@ -105,12 +107,13 @@ flowchart TD
 
 1. The person taps **Explore a career**. The app asks "Which career would you like to explore? Type a job title, for example "nurse" or "data analyst"."
 2. The person types a job. The app shows "Finding that job in O\*NET…".
-3. **No match:** "I couldn't find that occupation in my data…", with **Try another job title** and **Find careers that fit me**.
-4. **Two or more close matches:** "A few careers match that. Which one did you mean?" with 2–4 choices, each with its O\*NET code.
-5. **One clear match:** "Found Registered Nurses. Writing your answer…", then a 2–3 sentence bottom line and six sections that open in place: what you'd do, skills, knowledge, education and training, pay and outlook, careers like this. Sources are listed below.
-6. Next steps: **Build my plan**, plus **Did you mean …?** when another career was a close runner-up.
-7. A typed follow-up question (for example "What are the pay and job outlook?") gets a direct answer, then **Skills I'd need**, **Pay and outlook**, **Careers like this** and **Build my plan**.
-8. Licensing and other facts that aren't in O\*NET or BLS get "That isn't in my data" (decision D-7).
+3. **Misspelled job** (for example "electricain"): if no title matches but one is spelled closely, the app says "I couldn't find that exact job. Did you mean one of these?" with up to 3 careers and **Try another job title** (ADR-0021).
+4. **No match:** "I couldn't find that occupation in my data…", with **Try another job title** and **Find careers that fit me**.
+5. **Two or more close matches:** "A few careers match that. Which one did you mean?" with 2–4 choices, each with its O\*NET code.
+6. **One clear match:** "Found Registered Nurses. Writing your answer…", then a 2–3 sentence bottom line and six sections that open in place: what you'd do, skills, knowledge, education and training, pay and outlook, careers like this. Sources are listed below.
+7. Next steps: **Build my plan**, plus **Did you mean …?** when another career was a close runner-up.
+8. A typed follow-up question (for example "What are the pay and job outlook?") gets a direct answer, then **Skills I'd need**, **Pay and outlook**, **Careers like this** and **Build my plan**.
+9. Licensing and other facts that aren't in O\*NET or BLS get "That isn't in my data" (decision D-7).
 
 ---
 
@@ -120,6 +123,8 @@ flowchart TD
 flowchart TD
   S([Tap Use my experience]) --> J[What was your most recent job? Type the job title]
   J --> R{Match the job}
+  R -->|No match, close spelling found| DM[Did you mean one of these? up to 3 choices]
+  DM --> F
   R -->|No match| NF[I couldn't find that occupation + Try another job title / Find careers that fit me]
   R -->|Two or more close| WO[Which one did you mean?]
   WO --> F
@@ -134,7 +139,7 @@ flowchart TD
 ```
 
 1. The person taps **Use my experience**. The app asks "What was your most recent job? Type the job title, and I'll find careers that use the same skills."
-2. The job is matched the same way as in flow 2 (no match, "Which one did you mean?", or one clear match).
+2. The job is matched the same way as in flow 2 (misspelled job with "Did you mean one of these?", no match, "Which one did you mean?", or one clear match).
 3. The app shows "Finding careers that use the same skills…".
 4. It shows O\*NET's related careers as cards, ranked by how many of their important skills and knowledge areas the past job shares. Each card shows the share, the skills that carry over and up to 3 skills to build. The text says these skills are typical for the past job; it never says the person has them.
 5. Next: **Tell me more** on a card (flow 2), tick 1–3 cards and **Build my plan** (flow 4, compared with the past job), or **Try a different job**.
@@ -227,4 +232,4 @@ flowchart TD
 | UC-3 step 2: optional "Anything you liked or want to leave behind?" | Not built | Not needed to reach the outcome; left for a later version |
 | UC-3 step 4: "Show more options" | Not built; the cards show the top related careers | O\*NET lists about 10 related careers; the top ones are shown |
 | S-1: careers with no BLS wage shown as "pay not available" | With a pay filter on, they are left out and the shortlist says so | Preeti's choice (ADR-0020): the app can't tell whether they meet the minimum |
-| Rule "Ask only when close" covers typos | Misspelled job names typed after **Explore a career** or **Use my experience** ("electricain") find no match | The search matches whole words. Typed questions in the message box go through the AI, which may correct them (not yet tested). Open item |
+| Rule "Ask only when close" covers typos | Done. A misspelled job name ("electricain") gets "Did you mean one of these?" with up to 3 careers, in **Explore a career** and **Use my experience** | Added after the task flows were written (ADR-0021). Typed questions in the message box go through the AI first, which may already correct the spelling |
