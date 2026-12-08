@@ -10,6 +10,7 @@
 | [`adr/`](adr/) | ADR-0001 to ADR-0019 accepted | Preeti, with Claude |
 | [`setup/`](setup/) | Deploy, rate-limit and required-checks guides | Preeti, with Claude |
 | [`testing/g5-stranger-test.md`](testing/g5-stranger-test.md) | Ready (Dec 8, 2026); results filled in by Preeti | Claude, for Preeti |
+| [`requirements/05-task-flows.md`](requirements/05-task-flows.md) | Matches the live app (Dec 8, 2026) | Claude, from the built app, for Preeti's review |
 
 ## Research notes (O*NET, December 3, 2026)
 

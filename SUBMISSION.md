@@ -20,9 +20,12 @@
    - [Requirements: use cases](docs/requirements/02-use-cases.md)
    - [Requirements: scope, backlog and non-functional requirements](docs/requirements/03-scope-backlog-nfrs.md)
    - [Requirements: decisions and assumptions](docs/requirements/04-decisions-and-assumptions.md)
+   - [Task flows: every journey step by step, with diagrams](docs/requirements/05-task-flows.md)
    - [Technical architecture](docs/technical-architecture.md)
    - [Architecture decision records (ADR-0001 to ADR-0019)](docs/adr/)
    - [Evals: model comparison, retrieval and AI behaviour](evals/README.md)
+3. **Prototype**
+   - [Career chatbot prototype in Figma](https://www.figma.com/design/cormiXsmTSjvI5n4DdfZwT) (page "Career chatbot prototype"; some content is sample text, as noted on the page)
 
 # What I Did
 
