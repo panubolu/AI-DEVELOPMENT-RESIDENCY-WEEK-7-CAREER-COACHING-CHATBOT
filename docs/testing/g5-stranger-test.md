@@ -61,6 +61,37 @@ Thank you!
 
 ---
 
+## Results (December 2026)
+
+The test was run **unmoderated**, not as the moderated session planned in Part 1 and Part 3. Each tester got the share link privately, did one short task on their own, and replied in writing. Times are the testers' own estimates. Part 3 below was not used.
+
+- **Round 1:** the link sent wasn't a shareable link, so testers saw a Vercel "request access" page. No results.
+- **Round 2:** the real shareable link was resent with a 5-minute version of the test: *"Imagine you want a new career but don't know which one. Use the app to get a list of careers that could suit you."*
+
+| Question | P1 | P2 |
+|---|---|---|
+| Date received | Dec 11, 2026 | Dec 12, 2026 |
+| Device and browser | iPhone, Safari | iPhone, Safari or Chrome (tester unsure) |
+| Link opened without a login? | Yes | Yes |
+| Time to career list | About 4 minutes | About 3 minutes |
+| Ease (1–5) | 4 | 4 |
+| Stuck or errors? | No | Never fully stuck; no Back button on the fit questions, so a mis-tap can't be fixed until the results screen (rest of the answer was cut off) |
+| One thing to change | Ask about experience or skills before the list; add "Not sure" to the avoid question | Make "Why it fits" specific to each career and show how each answer was used |
+| **Met the goal?** (under 5 min, no help) | **Yes** | **Yes** |
+
+**Success measure met by 2 of 2 testers.** No blockers, so no new backlog cards are needed before submission.
+
+**Suggestions for a later version:**
+
+| # | From | Suggestion | How bad? |
+|---|---|---|---|
+| 1 | P1 | Ask about experience or skills before the career list | Idea |
+| 2 | P1 | Add "Not sure" to the "things to avoid" question (today it offers "Nothing to avoid") | Small |
+| 3 | P2 | Add a Back button to the fit questions (today only "Change my answers" on the results) | Annoying |
+| 4 | P2 | Write "Why it fits" for each career, showing how each answer was used | Idea |
+
+---
+
 ## Part 3: Preeti's notes (fill in during the test)
 
 Write only what is needed to improve the app. Don't copy what the tester typed into the chat.
